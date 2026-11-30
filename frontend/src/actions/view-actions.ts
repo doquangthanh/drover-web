@@ -31,4 +31,5 @@ export const viewActions = {
   settings: () => show("settings"),
   server: () => show("server"),
   tree: () => show("tree"),
+  runs: () => show("runs"),
 };

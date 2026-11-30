@@ -14,11 +14,11 @@ const TABS: [string, IconName, string][] = [
   ["more", "more", "More"],
 ];
 const MORE: [string, IconName, string][] = [
-  ["tree", "tree", "Agent tree"], ["machines", "server", "Machines"], ["settings", "gear", "Settings"],
+  ["tree", "tree", "Agent tree"], ["runs", "layers", "Runs (experimental)"], ["machines", "server", "Machines"], ["settings", "gear", "Settings"],
   ["server", "server", "drover-server"], ["search", "search", "Jump to a terminal"], ["palette", "keyboard", "Command palette"],
   ["help", "keyboard", "Keyboard shortcuts"],
 ];
-const VIEWS_IN_MORE = new Set(["tree", "machines", "settings", "server"]);
+const VIEWS_IN_MORE = new Set(["tree", "runs", "machines", "settings", "server"]);
 
 function openMore(): void {
   openModal({
