@@ -1,6 +1,7 @@
 // Chats and their transcripts. Live ops from the daemon are applied one by one; history is fetched when a chat is opened.
 import { create } from "zustand";
 import { appendDelta, mergeHistory, upsertItem } from "./chat-logic";
+import { followAgentFile } from "../files/follow-agent-file";
 import type { Chat, ChatItem, ChatOp, ChatOptions } from "./chat-types";
 
 interface ChatsState {
@@ -26,11 +27,14 @@ export const useChats = create<ChatsState>((set) => ({
     const items = Object.fromEntries(Object.entries(s.items).filter(([id]) => alive.has(id)));
     return { chats, items };
   }),
-  apply: (op) => set((s) => {
-    const list = s.items[op.chat] ?? NO_ITEMS;
-    if (op.op === "item") return { items: { ...s.items, [op.chat]: upsertItem(list, op.item) } };
-    return { items: { ...s.items, [op.chat]: appendDelta(list, op.id, op.text) } };
-  }),
+  apply: (op) => {
+    if (op.op === "item") followAgentFile(useChats.getState().chats.find((c) => c.id === op.chat), op.item);
+    set((s) => {
+      const list = s.items[op.chat] ?? NO_ITEMS;
+      if (op.op === "item") return { items: { ...s.items, [op.chat]: upsertItem(list, op.item) } };
+      return { items: { ...s.items, [op.chat]: appendDelta(list, op.id, op.text) } };
+    });
+  },
   setHistory: (chatId, history) => set((s) => ({
     items: { ...s.items, [chatId]: mergeHistory(history, s.items[chatId] ?? NO_ITEMS) },
     loaded: { ...s.loaded, [chatId]: true },
