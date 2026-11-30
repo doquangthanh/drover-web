@@ -1,16 +1,19 @@
 // Changes view: the post-run checks of the selected worktree: one chip per step, its output on click, run / stop.
 import { useEffect, useState } from "react";
 import { checkBusy, checkForFolder } from "../core/checks-logic";
-import type { CheckRun } from "../core/protocol-types";
+import type { CheckRun, Space } from "../core/protocol-types";
 import { useStore } from "../core/store";
 import { toast } from "../core/toast-store";
+import { formatCheckFailure } from "./agent-text-logic";
+import { sendTextToAgent } from "./send-to-agent-text";
 import type { Rpc } from "./use-changes-data";
 
 const MARK: Record<string, string> = { passed: "✓", failed: "✗", timeout: "⏱", error: "✗", running: "…", pending: "·", cancelled: "–" };
+const FAILED = new Set(["failed", "timeout", "error"]);
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 
 /** Nothing is shown for a folder with no checks configured and no result (the strip would only be noise). */
-export function ChecksStrip({ rpc, path }: { rpc: Rpc; path: string }) {
+export function ChecksStrip({ space, rpc, path }: { space: Space; rpc: Rpc; path: string }) {
   const live = useStore((s) => checkForFolder(s.raw.checks, path));
   const [run, setRun] = useState<CheckRun | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -52,6 +55,11 @@ export function ChecksStrip({ rpc, path }: { rpc: Rpc; path: string }) {
         <span className="grow" />
         {busy ? <button className="btn" onClick={() => act("check.cancel")}>Stop</button> : <button className="btn" onClick={() => act("check.run")}>Run checks</button>}
       </div>
+      {shown && FAILED.has(shown.status) ? (
+        <div className="chkrow">
+          <button className="btn" onClick={() => sendTextToAgent(space, formatCheckFailure(shown.name, shown.command, shown.output), shown.name)}>Send to agent</button>
+        </div>
+      ) : null}
       {shown?.output ? <pre className="chkout mono">{shown.output}</pre> : null}
     </div>
   );
