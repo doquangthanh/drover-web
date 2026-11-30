@@ -1,0 +1,77 @@
+/* Runs view (orchestration). Uses the shared tokens; classes start with .or- */
+.or { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.or-list { width: 300px; flex: none; box-sizing: border-box; border-right: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.or-run { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.or-run:hover { background: var(--hover); }
+.or-run.on { background: var(--selected); border-color: var(--accent); }
+.or-run-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.or-run-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.or-detail-main { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+.or-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; box-sizing: border-box; }
+.or-chip { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.or-note { color: var(--dim); font-size: 12px; margin-left: 2px; }
+.or-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.or-card-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--border); font-weight: 500; }
+.or-pad { padding: 12px 14px; }
+.or-empty { padding: 14px; }
+.or-scroll { overflow: auto; }
+.or-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.or-head-text { flex: 1 1 320px; min-width: 0; }
+.or-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.or-title h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.or-badge { font-size: 12px; font-weight: 500; border: 1px solid currentColor; border-radius: 10px; padding: 0 9px; }
+.or-objective { white-space: pre-wrap; margin: 6px 0 0; max-width: 680px; }
+.or-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.or-menu { position: relative; }
+.or-menu-list { position: absolute; right: 0; top: 34px; z-index: 5; min-width: 190px; background: var(--card); border: 1px solid var(--border2); border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: flex; flex-direction: column; padding: 4px; }
+.or-menu-list button { text-align: left; background: none; border: 0; color: inherit; padding: 7px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+.or-menu-list button:hover { background: var(--hover); }
+.or-needs { border-color: color-mix(in srgb, var(--blocked) 45%, transparent); }
+.or-need { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--border); }
+.or-need:first-of-type { border-top: 0; }
+.or-need-text { flex: 1 1 260px; min-width: 0; }
+.or-tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; width: 62px; }
+.or-gate-in { width: 160px; }
+.or-coord { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+.or-table { width: 100%; min-width: 720px; border-collapse: collapse; }
+.or-table th { text-align: left; color: var(--dim); font-weight: 500; font-size: 12px; padding: 9px 12px; }
+.or-table td { padding: 10px 12px; border-top: 1px solid var(--border); vertical-align: top; }
+.or-table tbody tr { cursor: pointer; }
+.or-table tbody tr:hover, .or-table tbody tr.on { background: var(--hover); }
+.or-link { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+.or-link:hover { color: var(--accent); }
+.or-result { max-width: 260px; }
+.or-ok { color: var(--done); } .or-bad { color: var(--error); }
+.or-two { display: flex; flex-wrap: wrap; gap: 16px; }
+.or-two > * { flex: 1 1 360px; min-width: 0; }
+.or-node { cursor: pointer; }
+.or-node:focus-visible rect { stroke-width: 3; }
+.or-mail { display: flex; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); }
+.or-unread { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex: none; }
+.or-kind { font-size: 11px; letter-spacing: .04em; }
+.or-body { white-space: pre-wrap; color: var(--muted); }
+.or-answers { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.or-panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; width: min(420px, 100%); box-sizing: border-box; border-left: 1px solid var(--border2); box-shadow: -10px 0 28px rgba(0,0,0,.35); display: flex; flex-direction: column; min-height: 0; background: var(--card); }
+.or-panel-head { display: flex; align-items: flex-start; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.or-panel-head h2 { margin: 2px 0 0; font-size: 16px; font-weight: 600; }
+.or-panel-body { padding: 16px 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+.or-panel-foot { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
+.or-spec { white-space: pre-wrap; background: var(--bg, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 4px; }
+.or-facts { display: flex; flex-wrap: wrap; gap: 18px; }
+.or-disp { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.or-disp.on { border-color: var(--working); }
+.or-disp-top { display: flex; align-items: center; gap: 6px; }
+.or-output { margin: 0; padding: 14px 18px; max-height: 60vh; overflow: auto; white-space: pre-wrap; font-size: 12px; }
+.or-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.or-row > * { min-width: 160px; }
+.or-note-box { border: 1px dashed var(--border2); border-radius: 8px; padding: 9px 11px; }
+.or-note-view { display: flex; justify-content: center; align-items: flex-start; padding-top: 48px; }
+.or-note-view .or-card { max-width: 520px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.or-count { background: var(--blocked); color: #1a1205; border-radius: 9px; font-size: 11px; font-weight: 600; padding: 0 6px; margin-left: 6px; }
+@media (max-width: 760px) {
+  .or { flex-direction: column; overflow: auto; }
+  .or-list { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); max-height: 40vh; }
+  .or-panel { width: 100%; border-left: 0; }
+  .or-detail-main { overflow: visible; padding: 14px; }
+  .or .btn { min-height: 40px; }
+}

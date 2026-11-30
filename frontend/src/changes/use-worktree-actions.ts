@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { errorToast, toast } from "../core/toast-store";
 import { promptText } from "../overlays/modal-dialogs";
+import { commitMessageDialog, prDialog } from "./git-ai-dialogs";
 import { patchChangesUi } from "./changes-store";
 import type { GitInfo, Rpc, Worktree } from "./use-changes-data";
 
@@ -16,10 +17,15 @@ export function worktreeActions({ rpc, reload, info, path, base, current }: Args
   return {
     run,
     commit: async (): Promise<Output | null> => {
-      const message = await promptText("Commit message", "", "Message");
+      const message = await commitMessageDialog(rpc, path);
       return message ? rpc<Output>("git.commit", { path, message }) : null;
     },
-    pushPr: async (): Promise<Output> => { await rpc("git.push", { path }); return rpc<Output>("git.pr", { path }); },
+    pushPr: async (): Promise<Output | null> => {
+      const pr = await prDialog(rpc, path, base); // nothing is pushed unless the user confirms
+      if (!pr) return null;
+      await rpc("git.push", { path });
+      return rpc<Output>("git.pr", { path, ...pr });
+    },
     rebase: () => rpc<Output>("git.rebase", { path, base }),
     newWorktree: async () => {
       const task = await promptText("New task worktree", "", "Task name");

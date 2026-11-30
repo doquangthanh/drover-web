@@ -8,6 +8,7 @@ import { InlineNameInput } from "./inline-name-input";
 import { Icon } from "../ui/atoms/icon";
 import { KindIcon } from "../ui/atoms/kind-icon";
 import { StateMark } from "../ui/atoms/state-mark";
+import { RunsTabButton } from "../orchestration/runs-tab-button";
 import { tabStatePane } from "./shell-logic";
 
 const TopTab = memo(function TopTab({ tab, on, focused, marked }: { tab: Tab; on: boolean; focused: Pane | undefined; marked: Pane | undefined }) {
@@ -61,6 +62,7 @@ export function TopbarTabs() {
       {zoomed ? <span className="zoomed desk">Zoomed · Ctrl+K Ctrl+M</span> : null}
       <button className="pb wide" onClick={() => allActions.splitRight()} title="Split right (Ctrl+A %)"><Icon name="split" /></button>
       <button className="pb wide" onClick={() => allActions.show("tree")}>Agents</button>
+      <RunsTabButton />
       <button className="pb wide" onClick={() => allActions.show("files")}>Files</button>
       <button className="pb wide" onClick={() => allActions.show("changes")}>Changes</button>
       <button className="pb mobile-only" aria-label="Files" onClick={() => allActions.show("files")}><Icon name="folder" /></button>

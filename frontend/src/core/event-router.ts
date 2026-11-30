@@ -40,6 +40,9 @@ export function routeEvent(name: string, data: unknown): void {
     store.upsertPane(data as Pane);
   } else if (name === "status") {
     onStatus(data as StatusEvent);
+  } else if (name === "orch") {
+    const { raw } = useStore.getState();
+    useStore.getState().setRaw({ ...raw, orch: data });
   } else if (name === "check") {
     onCheck(data as CheckSummary);
   } else if (name === "messages") {

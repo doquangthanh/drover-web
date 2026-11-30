@@ -2,6 +2,7 @@
 import { useCallback, useState } from "react";
 import { patchChangesUi } from "./changes-store";
 import { ChecksStrip } from "./checks-strip";
+import { PrFeedbackStrip } from "./pr-feedback";
 import { ReviewBar } from "./review-bar";
 import { ReviewDiff } from "./review-diff";
 import { WorktreeList } from "./worktree-list";
@@ -11,7 +12,7 @@ const baseName = (p: string) => p.slice(p.lastIndexOf("/") + 1);
 const dirName = (p: string) => p.slice(0, p.lastIndexOf("/") + 1);
 
 export function ChangesDesktop({ c }: { c: ChangesCtx }) {
-  const { files, current, base, path, ui, actions, rpc } = c;
+  const { files, current, base, path, ui, actions, rpc, space } = c;
   const [tick, setTick] = useState(0);
   const bump = useCallback(() => setTick((t) => t + 1), []);
   const selected = files.some((f) => f.path === ui.file) ? ui.file : files[0]?.path ?? null;
@@ -31,7 +32,8 @@ export function ChangesDesktop({ c }: { c: ChangesCtx }) {
           {current && current.branch !== base ? <button className="btn" onClick={() => actions.run(`Rebase on ${base}`, actions.rebase)}>{`Rebase on ${base}`}</button> : null}
           <button className="btn pri" onClick={() => actions.run("Push & open PR", actions.pushPr)}>Push &amp; open PR</button>
         </div>
-        <ChecksStrip rpc={rpc} path={path} />
+        <ChecksStrip space={space} rpc={rpc} path={path} />
+        <PrFeedbackStrip space={space} rpc={rpc} path={path} />
         <ReviewBar rpc={rpc} path={path} base={base} tick={tick} bump={bump} />
         <div className="csplit" style={{ display: "flex", flex: 1, minHeight: 0 }}>
           <div className="cfiles">

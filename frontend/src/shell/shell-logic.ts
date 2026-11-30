@@ -56,5 +56,5 @@ export const machineDot = (status: string | undefined): "ok" | "bad" | "blocked"
 export const VIEW_TITLES: Record<string, [string | null, string?]> = {
   inbox: ["Inbox"], machines: ["Machines", "reached over SSH · daemons never listen on the network"],
   settings: ["Settings"], tree: ["Agent tree", "who started whom · Ctrl+Shift+A"], server: ["drover-server"],
-  files: ["Files"], changes: [null, "worktrees"], chat: ["Chat"],
+  files: ["Files"], changes: [null, "worktrees"], chat: ["Chat"], runs: ["Runs", "experimental · a goal split into tasks for worker agents"],
 };
