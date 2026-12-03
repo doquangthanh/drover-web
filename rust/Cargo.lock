@@ -992,7 +992,7 @@ dependencies = [
 [[package]]
 name = "drover-core"
 version = "0.2.2"
-source = "git+https://github.com/doquangthanh/drover-core?tag=v0.2.26#7e1c37294ca2b057f08172f89414f7746f7395f2"
+source = "git+https://github.com/doquangthanh/drover-core?tag=v0.2.28#15eb56d3642d7d28809c100a7bd50689f0558815"
 dependencies = [
  "alacritty_terminal",
  "portable-pty",
@@ -1006,7 +1006,7 @@ dependencies = [
 [[package]]
 name = "drover-daemon"
 version = "0.2.2"
-source = "git+https://github.com/doquangthanh/drover-core?tag=v0.2.26#7e1c37294ca2b057f08172f89414f7746f7395f2"
+source = "git+https://github.com/doquangthanh/drover-core?tag=v0.2.28#15eb56d3642d7d28809c100a7bd50689f0558815"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -1030,7 +1030,7 @@ dependencies = [
 
 [[package]]
 name = "drover-desktop"
-version = "0.2.26"
+version = "0.2.28"
 dependencies = [
  "drover-daemon",
  "gtk",
@@ -2961,7 +2961,7 @@ dependencies = [
 [[package]]
 name = "portable-pty"
 version = "0.9.0"
-source = "git+https://github.com/doquangthanh/drover-core?tag=v0.2.26#7e1c37294ca2b057f08172f89414f7746f7395f2"
+source = "git+https://github.com/doquangthanh/drover-core?tag=v0.2.28#15eb56d3642d7d28809c100a7bd50689f0558815"
 dependencies = [
  "anyhow",
  "bitflags 1.3.2",
