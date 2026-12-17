@@ -1,0 +1,24 @@
+/* Browser view (Design Mode): toolbar, the dev-server frame, the picked-element bar. */
+.bw { min-width: 0; }
+.bw-bar { height: 38px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+.bw-bar .ibtn:disabled { opacity: .4; cursor: default; }
+.bw-addr { flex: 1; min-width: 0; }
+.bw-addr input { width: 100%; height: 26px; background: var(--raised); border: 1px solid var(--border2); border-radius: 6px;
+  padding: 0 8px; color: var(--fg); font: 12px var(--mono, ui-monospace, monospace); }
+.bw-ext { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.bw-err { padding: 6px 12px; font-size: 12px; }
+.bw-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; border-radius: 0 0 10px 10px; }
+.bw-frame.design { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bw-empty { padding: 18px; max-width: 640px; line-height: 1.6; }
+.bw-chips { flex-wrap: wrap; margin: 4px 0 12px; }
+.bw-fine { font-size: 12px; opacity: .8; }
+.bw-pick { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border); background: var(--raised); }
+.bw-pick-head code { font-size: 12px; color: var(--accent); }
+.bw-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.bw-pick textarea { resize: vertical; min-height: 40px; background: var(--pane); border: 1px solid var(--border2); border-radius: 6px;
+  padding: 6px 8px; color: var(--fg); font: inherit; font-size: 13px; }
+.bw-extras { gap: 10px; flex-wrap: wrap; font-size: 12px; }
+.bw-inc { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.bw-inc.off { opacity: .5; cursor: default; }
+.bw-thumb { padding: 0; border: 1px solid var(--border2); border-radius: 4px; background: var(--pane); cursor: zoom-in; line-height: 0; }
+.bw-thumb img { max-height: 48px; max-width: 160px; display: block; border-radius: 3px; }

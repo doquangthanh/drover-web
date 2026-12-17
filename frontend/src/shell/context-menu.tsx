@@ -1,5 +1,7 @@
+import { KindIcon } from "../ui/atoms/kind-icon";
 // Right-click menu: opens at the pointer, stays inside the window, closes on Escape / outside click / scroll / resize.
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { Icon } from "../ui/atoms/icon";
 import { closeContextMenu, useContextMenu } from "../core/context-menu-store";
 
 export function ContextMenu() {
@@ -11,18 +13,20 @@ export function ContextMenu() {
     if (!menu || !el) return;
     const { width, height } = el.getBoundingClientRect();
     el.style.left = `${Math.max(4, Math.min(menu.x, window.innerWidth - width - 4))}px`;
-    el.style.top = `${Math.max(4, Math.min(menu.y, window.innerHeight - height - 4))}px`;
+    const top = menu.anchor && menu.y + height > window.innerHeight - 4
+      ? menu.anchor.getBoundingClientRect().top - height - 5 : menu.y;
+    el.style.top = `${Math.max(4, Math.min(top, window.innerHeight - height - 4))}px`;
     el.querySelector<HTMLButtonElement>("button")?.focus();
   }, [menu]);
 
   useEffect(() => {
     if (!menu) return;
-    const outside = (e: Event) => { if (!box.current?.contains(e.target as Node)) closeContextMenu(); };
+    const outside = (e: Event) => { if (!box.current?.contains(e.target as Node) && !menu.anchor?.contains(e.target as Node)) closeContextMenu(); };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeContextMenu(); return; }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeContextMenu(); menu.anchor?.focus(); return; }
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       e.preventDefault();
-      const items = Array.from(box.current?.querySelectorAll("button") ?? []);
+      const items = Array.from(box.current?.querySelectorAll<HTMLButtonElement>("button:enabled") ?? []);
       const i = items.indexOf(document.activeElement as HTMLButtonElement);
       items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
     };
@@ -42,11 +46,11 @@ export function ContextMenu() {
 
   if (!menu) return null;
   return (
-    <div ref={box} className="ctxmenu" role="menu" style={{ left: menu.x, top: menu.y }} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={box} className={menu.anchor ? "ctxmenu add-options" : "ctxmenu"} role="menu" style={{ left: menu.x, top: menu.y }} onContextMenu={(e) => e.preventDefault()}>
       {menu.items.map((it) => (
-        <button key={it.label} role="menuitem" className={it.danger ? "danger" : undefined}
+        <button key={it.label} role="menuitem" disabled={it.disabled} className={it.danger ? "danger" : undefined}
           onClick={() => { closeContextMenu(); setTimeout(it.run, 0); }}>
-          <span>{it.label}</span>{it.hint ? <span className="hint">{it.hint}</span> : null}
+          <span className="row">{it.agentKind ? <KindIcon kind={it.agentKind} /> : it.icon && <Icon name={it.icon} />}{it.label}</span>{it.hint ? <span className="menu-hint">{it.hint}</span> : null}
         </button>
       ))}
     </div>

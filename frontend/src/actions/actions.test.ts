@@ -1,3 +1,4 @@
+import { activeExtra, newBrowserTab } from "../workspace/extra-tabs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
@@ -41,6 +42,38 @@ describe("helpers", () => {
   });
 });
 
+describe("newSpace", () => {
+  it("coalesces pending and rapid local activations without blocking other machines", async () => {
+    vi.useFakeTimers();
+    try {
+      rpc.mockResolvedValue({ pane: { id: "new" } });
+      const pending = allActions.newSpace(null);
+      await allActions.newSpace({});
+      await pending;
+      await allActions.newSpace();
+      await allActions.newSpace("vps");
+      expect(rpc.mock.calls).toEqual([
+        ["space.create", { new: true }],
+        ["space.create", { new: true, machine: "vps" }],
+      ]);
+      vi.advanceTimersByTime(500);
+      await allActions.newSpace({ key: "s" });
+      expect(rpc).toHaveBeenCalledTimes(3);
+      expect(rpc).toHaveBeenLastCalledWith("space.create", { new: true });
+    } finally {
+      vi.runOnlyPendingTimers();
+      vi.useRealTimers();
+    }
+  });
+
+  it("allows an immediate retry after failure", async () => {
+    rpc.mockResolvedValue(null);
+    await allActions.newSpace(null);
+    await allActions.newSpace(null);
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("navigation actions", () => {
   it("focusPane switches tab/space/view and tells the daemon", () => {
     allActions.focusPane("3", true);
@@ -73,5 +106,35 @@ describe("navigation actions", () => {
   it("toggleSidebar flips the flag", () => {
     allActions.toggleSidebar();
     expect(useStore.getState().ui.sidebar).toBe(false);
+  });
+});
+
+describe("workspace content tabs", () => {
+  it("starts the selected agent in the exact space and focuses the returned pane", async () => {
+    allActions.selectSpace("s2");
+    rpc.mockResolvedValueOnce({ pane: { id: "3" } });
+    await allActions.startCommand("codex");
+    expect(rpc).toHaveBeenCalledWith("tab.create", { space: "s2", command: "codex" });
+    expect(useStore.getState().ui).toMatchObject({ tabId: "t2", focusedPane: "3", view: "workspace" });
+  });
+
+  it("cycles and closes chat and browser tabs without deleting the chat or closing a terminal", async () => {
+    allActions.selectSpace("s1");
+    rpc.mockResolvedValueOnce({ id: "c1" });
+    await allActions.newChat({ cwd: "/project", spaceId: "s1" });
+    const current = () => activeExtra(useStore.getState().ui);
+    expect(current()?.id).toBe("c1");
+    newBrowserTab();
+    const first = current()?.id;
+    newBrowserTab();
+    expect(current()?.id).not.toBe(first);
+    allActions.closeCurrentTab();
+    expect(current()?.id).toBe(first);
+    allActions.prevTab();
+    expect(current()?.id).toBe("c1");
+    allActions.closeCurrentTab();
+    allActions.closeCurrentTab();
+    expect(useStore.getState().ui).toMatchObject({ tabId: "t1", extraTabs: [], view: "workspace" });
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });

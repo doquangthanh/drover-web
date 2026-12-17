@@ -1,5 +1,4 @@
-//! Find or start the daemon, and keep the window pointed at it. Ports of `daemon_client.ensure_daemon` and
-//! `desktop_window_launcher.follow_daemon`. Works with either daemon (Python or Rust): only daemon.json and /health.
+//! Find or start the daemon. Port of `daemon_client.ensure_daemon`. Works with either daemon (Python or Rust): only daemon.json and /health.
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -15,7 +14,7 @@ pub fn ui_url(info: &Value) -> Option<String> {
 }
 
 /// The daemon next to this executable: `drover-server` (release bundle), else `dr` (dev build dir), else `dr` on PATH.
-fn dr_binary() -> PathBuf {
+pub fn dr_binary() -> PathBuf {
     let exe = |n: &str| if cfg!(windows) { format!("{n}.exe") } else { n.to_string() };
     let dir = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from));
     ["drover-server", "dr"].iter()
@@ -47,26 +46,4 @@ pub fn ensure_daemon() -> Result<Value, String> {
         std::thread::sleep(Duration::from_millis(100));
     }
     Err("the daemon did not start within 15 s (see the daemon log in the state folder)".into())
-}
-
-/// Restarting the server changes its port and token; call `navigate` with the new address when it does.
-/// Without this the page retries the dead address forever ("reconnecting...").
-pub fn follow_daemon(mut loaded: String, navigate: impl Fn(&str) -> bool + Send + 'static) {
-    std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_millis(1500));
-        let Some(info) = read_info() else { continue };
-        let Some(url) = ui_url(&info) else { continue };
-        if url != loaded && is_alive(Some(&info)) {
-            if !navigate(&url) {
-                return; // window is gone
-            }
-            loaded = url;
-        }
-    });
-}
-
-/// Only the daemon's own pages may load inside the window.
-pub fn is_daemon_page(url: &tauri::Url) -> bool {
-    let local_http = url.scheme() == "http" && matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"));
-    local_http || url.scheme() == "tauri" || url.as_str().starts_with("about:")
 }

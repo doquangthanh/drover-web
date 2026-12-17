@@ -1,3 +1,6 @@
+import { ArrowUp, Bug, ChevronDown, FileSearch, GitPullRequest, Plus, ShieldCheck, Square, TestTubeDiagonal, X } from "lucide-react";
+import { KindIcon } from "../ui/atoms/kind-icon";
+import { ModelPicker } from "./chat-model-picker";
 // The message box of a chat: type, paste / drop / pick pictures, Enter sends, Stop interrupts the agent.
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from "react";
 import { errorToast } from "../core/toast-store";
@@ -6,13 +9,20 @@ import { MAX_IMAGE_BYTES, fileToBase64, imageType, imagesFrom } from "./chat-ima
 import { ChatSuggest, type Suggestion } from "./chat-suggest";
 import { activeToken, applySuggestion, filterCommands, stepIndex } from "./chat-suggest-logic";
 import { useChats } from "./chat-store";
-import type { Chat, ChatImage } from "./chat-types";
+import { MODE_LABELS, type Chat, type ChatImage, type PermissionMode } from "./chat-types";
 
 interface Picture extends ChatImage { id: number; name: string; preview: string }
 let nextId = 1;
 const MAX_PICTURES = 8;
 
-export function ChatComposer({ chat }: { chat: Chat }) {
+const starters = [
+  { label: "Explore project", icon: FileSearch, prompt: "Walk me through this project and show me where to start." },
+  { label: "Review changes", icon: GitPullRequest, prompt: "Review the current changes for bugs and missing tests." },
+  { label: "Fix a bug", icon: Bug, prompt: "Help me debug this issue: " },
+  { label: "Write tests", icon: TestTubeDiagonal, prompt: "Write tests for " },
+];
+
+export function ChatComposer({ chat, empty }: { chat: Chat; empty: boolean }) {
   const [text, setText] = useState("");
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [over, setOver] = useState(false);
@@ -102,6 +112,7 @@ export function ChatComposer({ chat }: { chat: Chat }) {
 
   return (
     <div className="chat-compose-wrap">
+      {empty && <h1 className="chat-greeting"><KindIcon kind="claude-chat" />How can I help today?</h1>}
       <div className={"composer" + (over ? " over" : "")}
         onDragOver={(e) => { if (e.dataTransfer?.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
         onDragLeave={() => setOver(false)} onDrop={onDrop}>
@@ -110,7 +121,7 @@ export function ChatComposer({ chat }: { chat: Chat }) {
             {pictures.map((p) => (
               <div key={p.id} className="cp-thumb" title={p.name}>
                 <img src={p.preview} alt={p.name} />
-                <button aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}>×</button>
+                <button aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}><X size={13} /></button>
               </div>
             ))}
           </div>
@@ -118,23 +129,42 @@ export function ChatComposer({ chat }: { chat: Chat }) {
         {token ? <ChatSuggest title={token.kind === "file" ? "Files in this project" : "Commands"} items={items} index={index} onPick={pick}
           empty={token.kind === "command" && !commands ? "Loading commands…" : undefined} /> : null}
         <textarea ref={box} rows={1} value={text} spellCheck={false} aria-label={`Message ${chat.name}`}
-          placeholder={idle ? "Message Claude… (@ for files, / for commands, Ctrl+V pastes a picture)" : "Claude is working… Esc stops it"}
+          title="@ for files, / for commands, Shift+Enter for a new line"
+          placeholder={idle ? (empty ? "Message Claude…" : "Reply to Claude…") : "Claude is working… Esc stops it"}
           onChange={(e) => { setText(e.target.value); setCaret(e.target.selectionStart); }} onKeyDown={onKey} onPaste={onPaste}
           onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} />
         <div className="cp-bar-row">
           <button className="cp-tool" aria-label="Attach a picture" title="Attach a picture" onClick={() => picker.current?.click()}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 8" /></svg>
+            <Plus size={20} />
           </button>
           <input ref={picker} type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden
             onChange={(e) => { void add(imagesFrom(e.target.files)); e.target.value = ""; }} />
+          <label className={"chat-choice chat-permission" + (chat.permission_mode === "bypassPermissions" ? " unrestricted" : "")} title={MODE_LABELS[chat.permission_mode]}>
+            <ShieldCheck size={16} />
+            <span className="trunc">{MODE_LABELS[chat.permission_mode]}</span><ChevronDown size={13} />
+            <select aria-label="Permission mode" value={chat.permission_mode}
+              onChange={e => chatActions.setChatMode(chat.id, e.target.value as PermissionMode)}>
+              {Object.entries(MODE_LABELS).map(([mode, label]) => <option key={mode} value={mode}>{label}</option>)}
+            </select>
+          </label>
           <span className="grow" />
+          <ModelPicker chat={chat} />
           {idle ? (
             <button className="cp-send" aria-label="Send" disabled={!canSend} onClick={() => void send()}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              <ArrowUp size={20} strokeWidth={2.4} />
             </button>
-          ) : <button className="cp-send stop" aria-label="Stop" title="Stop (Esc)" onClick={() => chatActions.stopChat(chat.id)}>■</button>}
+          ) : <button className="cp-send stop" aria-label="Stop" title="Stop (Esc)" onClick={() => chatActions.stopChat(chat.id)}><Square size={13} fill="currentColor" /></button>}
         </div>
       </div>
+      {empty ? <div className="chat-starters">
+        {starters.map(({ label, icon: Glyph, prompt }) => (
+          <button key={label} onClick={() => {
+            const draft = text ? text + "\n" + prompt : prompt;
+            setText(draft); setCaret(draft.length);
+            box.current?.focus();
+          }}><Glyph size={15} />{label}</button>
+        ))}
+      </div> : <div className="chat-footnote">Claude can make mistakes. Check important details.</div>}
     </div>
   );
 }

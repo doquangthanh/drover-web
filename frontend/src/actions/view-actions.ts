@@ -27,9 +27,9 @@ export const viewActions = {
   inbox: () => show("inbox"),
   changes: () => show("changes"),
   files: () => show("files"),
+  browser: () => show("browser"),
   machines: () => show("machines"),
   settings: () => show("settings"),
   server: () => show("server"),
-  tree: () => show("tree"),
   runs: () => show("runs"),
 };

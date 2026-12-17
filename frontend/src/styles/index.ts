@@ -10,7 +10,7 @@ import "./chat.css";
 import "./overlays.css";
 import "./views.css";
 import "./files-dock.css";
-import "./agent-tree.css";
+import "./browser.css";
 import "./orchestration.css";
 import "./tablet-touch-wide.css";
 import "./mobile.css";

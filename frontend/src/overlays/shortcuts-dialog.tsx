@@ -20,7 +20,9 @@ function Shortcuts() {
           style={{ maxWidth: 240, marginLeft: "auto" }} />
       </div>
       <div className="meta" style={{ padding: "0 20px" }}>
-        VS Code style. <K t="Ctrl+K" /> <K t="W" /> means press Ctrl+K, let go, then W. Everything else goes to the agent; the rest is in the command palette (<K t="Ctrl+Shift+P" />).
+        Drag tabs to reorder them. Drag either sidebar edge to resize, or double-click to reset.
+        Press <K t="Ctrl+K" /> then <K t="W" /> for two-step shortcuts like Close pane.
+        Find commands with <K t="Ctrl+Shift+P" />.
         {" "}Change a key in Settings → Keyboard: <span className="mono">[web_keys]</span> in keys.toml. A changed key is marked <span className="pm">●</span>.
       </div>
       <div className="keysgrid">

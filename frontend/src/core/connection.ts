@@ -1,15 +1,19 @@
 // WebSocket link to the drover daemon: RPC calls, events, pane output. Reconnects automatically.
+import { PWA_TOKEN_KEY, pickToken } from "../pwa/pwa-logic";
+import { isStandalone, storedPwaToken } from "../pwa/pwa-setup";
 import type { ServerMessage } from "./protocol-types";
 
 function readToken(): string {
   const params = new URLSearchParams(location.search);
-  let token = params.get("token");
+  const url = params.get("token");
+  let session: string | null = null;
   try {
-    if (token) sessionStorage.setItem("drover-token", token);
-    else token = sessionStorage.getItem("drover-token");
+    if (url) sessionStorage.setItem("drover-token", url);
+    else session = sessionStorage.getItem("drover-token");
+    if (url && isStandalone()) localStorage.setItem(PWA_TOKEN_KEY, url); // the installed app keeps a token it was given
   } catch { /* storage may be blocked; keep URL token */ }
   if (params.has("token")) history.replaceState(null, "", location.pathname + location.hash); // keep #view for main.tsx
-  return token || "";
+  return pickToken({ url, session, stored: storedPwaToken(), standalone: isStandalone() });
 }
 
 type Waiter = { resolve: (v: unknown) => void; reject: (e: Error) => void };

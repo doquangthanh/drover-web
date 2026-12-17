@@ -3,8 +3,10 @@ import type { ITheme } from "@xterm/xterm";
 
 export interface ThemeDef { id: string; label: string; note: string; scheme: "dark" | "light" }
 export const THEME_DEFS: ThemeDef[] = [
-  { id: "dark", label: "Dark", note: "default", scheme: "dark" },
+  { id: "dark", label: "Dark", note: "", scheme: "dark" },
   { id: "light", label: "Light", note: "", scheme: "light" },
+  { id: "warm-light", label: "Warm light", note: "default (light system)", scheme: "light" },
+  { id: "warm-dark", label: "Warm dark", note: "default (dark system)", scheme: "dark" },
   { id: "midnight", label: "Midnight", note: "", scheme: "dark" },
   { id: "dracula", label: "Dracula", note: "", scheme: "dark" },
   { id: "tokyo-night", label: "Tokyo Night", note: "", scheme: "dark" },
@@ -26,6 +28,18 @@ export const TERM_THEMES: Record<string, ITheme> = {
     selectionBackground: "rgba(47,107,179,.25)",
     black: "#2b2f36", red: "#c0343f", green: "#1a7f4b", yellow: "#946200", blue: "#2f6bb3", magenta: "#8a4fb0", cyan: "#177f88", white: "#8a909c",
     brightBlack: "#5b6270", brightRed: "#d9505b", brightGreen: "#22a062", brightYellow: "#b57a00", brightBlue: "#4a86d0", brightMagenta: "#a468cc", brightCyan: "#2299a4", brightWhite: "#1a1c20",
+  },
+  "warm-light": {
+    background: "#fbfaf6", foreground: "#2d2a25", cursor: "#2d2a25", cursorAccent: "#fbfaf6",
+    selectionBackground: "rgba(181,97,60,.22)",
+    black: "#2d2a25", red: "#b4443b", green: "#3b7a49", yellow: "#94721d", blue: "#3b6fc4", magenta: "#8a5aa8", cyan: "#2f7f82", white: "#8a857b",
+    brightBlack: "#6b665d", brightRed: "#cf5a4f", brightGreen: "#4c9660", brightYellow: "#b08a2a", brightBlue: "#5689d8", brightMagenta: "#a473c2", brightCyan: "#3c9a9e", brightWhite: "#1f1d1a",
+  },
+  "warm-dark": {
+    background: "#262523", foreground: "#dcd8cf", cursor: "#dcd8cf", cursorAccent: "#262523",
+    selectionBackground: "rgba(217,135,96,.28)",
+    black: "#3a3834", red: "#df8c84", green: "#a5c08e", yellow: "#d8bb7c", blue: "#8fb0e6", magenta: "#c0a3d6", cyan: "#8ec2c2", white: "#dcd8cf",
+    brightBlack: "#86817a", brightRed: "#ec9f97", brightGreen: "#b8d1a2", brightYellow: "#e6cd96", brightBlue: "#a8c3ee", brightMagenta: "#d0b8e3", brightCyan: "#a5d3d3", brightWhite: "#f4f1ea",
   },
   "midnight": {
     background: "#0f1320", foreground: "#cdd3e8", cursor: "#cdd3e8", cursorAccent: "#0f1320",
@@ -75,6 +89,8 @@ export interface ThemePreview { cv: string; ch: string; cp: string; fg: string; 
 export const THEME_PREVIEW: Record<string, ThemePreview> = {
   "dark": { cv: "#131518", ch: "#101114", cp: "#17191d", fg: "#eeeeef", mu: "#98999b", ac: "#96b2d7", bd: "rgba(255,255,255,.1)", ok: "#a6bd91" },
   "light": { cv: "#eef0f3", ch: "#e4e7eb", cp: "#ffffff", fg: "#1a1c20", mu: "#5b6270", ac: "#2f6bb3", bd: "rgba(0,0,0,.1)", ok: "#1a7f4b" },
+  "warm-light": { cv: "#f4f2ec", ch: "#ebe7de", cp: "#fbfaf6", fg: "#1f1d1a", mu: "#6b665d", ac: "#b5613c", bd: "rgba(0,0,0,.1)", ok: "#3b7a49" },
+  "warm-dark": { cv: "#1f1e1c", ch: "#191816", cp: "#262523", fg: "#ece9e2", mu: "#a39e94", ac: "#d98760", bd: "rgba(255,255,255,.1)", ok: "#a5c08e" },
   "midnight": { cv: "#0b0e17", ch: "#080a12", cp: "#0f1320", fg: "#e6e9f5", mu: "#8e97b5", ac: "#7c9cff", bd: "rgba(255,255,255,.1)", ok: "#8fd3a8" },
   "dracula": { cv: "#1e1f29", ch: "#191a21", cp: "#282a36", fg: "#f8f8f2", mu: "#a9aec9", ac: "#bd93f9", bd: "rgba(255,255,255,.1)", ok: "#50fa7b" },
   "tokyo-night": { cv: "#16161e", ch: "#13131a", cp: "#1a1b26", fg: "#c0caf5", mu: "#9aa5ce", ac: "#7aa2f7", bd: "rgba(255,255,255,.1)", ok: "#9ece6a" },

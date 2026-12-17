@@ -4,6 +4,8 @@ export type PaneState = "blocked" | "done" | "working" | "idle" | "exited" | str
 
 export interface Pane {
   id: string;
+  cols?: number;   // terminal size the daemon keeps (pane.read text is cut at this width)
+  rows?: number;
   name?: string;
   title?: string;
   command?: string;

@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 import { memo } from "react";
 import { paneIndicator } from "./pane-indicator";
 import type { Space } from "../core/protocol-types";
@@ -17,7 +18,7 @@ export const SidebarSpaceRow = memo(function SidebarSpaceRow({ space, on }: { sp
   const key = `space:${space.id}`;
   const renaming = useRenaming((s) => s.key === key);
   return (
-    <button data-key={key} className={"srow" + (on ? " on" : "")} title={space.cwd}
+    <button data-key={key} className={"srow space" + (on ? " on" : "")} title={space.cwd}
       onClick={() => allActions.selectSpace(space.id)}
       onDoubleClick={() => void allActions.renameSpace(space.id)}
       onMouseDown={(e) => { if (e.button === 1) e.preventDefault(); }}
@@ -39,7 +40,7 @@ export const SidebarSpaceRow = memo(function SidebarSpaceRow({ space, on }: { sp
       {/* A span, not a button: buttons cannot nest inside the row button. */}
       <span className="sclose" role="button" tabIndex={0} title="Close space" aria-label={`Close ${space.name}`}
         onClick={(e) => close(e, space.id)}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(e, space.id); } }}>×</span>
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close(e, space.id); } }}><Icon name="close" /></span>
     </button>
   );
 });

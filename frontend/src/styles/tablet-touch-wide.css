@@ -6,7 +6,7 @@
 /* --- 1. tablet and narrow desktop: tighter side columns, stacked side panels --- */
 @media (min-width: 761px) and (max-width: 1100px) and (pointer: fine),
        (min-width: 761px) and (max-width: 1100px) and (min-height: 501px) {
-  #sidebar { width: 224px; }
+  #sidebar { width: min(40vw, var(--custom-sidebar-width, 224px)); }
   .inbox-wrap, .msplit { flex-direction: column; }
   .inbox-wrap > .view.inbox, .msplit > .mgrid { flex: none; }
   .inbox-side, .madd { width: auto; border-left: 0; border-top: 1px solid var(--border); }
@@ -54,7 +54,7 @@
 
 /* --- 3. wide and ultra-wide: a readable column instead of cards stretched across 2000px --- */
 @media (min-width: 1500px) {
-  #sidebar { width: 280px; }
+  #sidebar { width: var(--custom-sidebar-width, 280px); }
   .view.inbox { max-width: none; }
   .view.inbox > * { max-width: 980px; }
   .mgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

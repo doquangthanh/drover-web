@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 import { memo } from "react";
 import type { Pane } from "../core/protocol-types";
 import { ago } from "../core/format";
@@ -14,7 +15,7 @@ const rename = (id: string) => void allActions.rename({ paneId: id });
 const close = (id: string) => void allActions.closePane({ paneId: id });
 
 /** Hover buttons are spans, not buttons: a button cannot nest inside the row button. Mouse, Enter and Space all work. */
-function RowTool({ label, onRun, children }: { label: string; onRun: () => void; children: string }) {
+function RowTool({ label, onRun, children }: { label: string; onRun: () => void; children: React.ReactNode }) {
   return (
     <span className="sclose" role="button" tabIndex={0} title={label} aria-label={label}
       onClick={(e) => { e.stopPropagation(); onRun(); }}
@@ -53,8 +54,8 @@ export const SidebarAgentRow = memo(function SidebarAgentRow({ pane, on }: { pan
         onClick={(e) => { e.stopPropagation(); reviewPane(pane.id); }}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); reviewPane(pane.id); } }}>Review</span> : null}
       <StateMark pane={pane} />
-      <RowTool label={`Rename ${pane.name}`} onRun={() => rename(pane.id)}>✎</RowTool>
-      <RowTool label={`Close ${pane.name}`} onRun={() => close(pane.id)}>×</RowTool>
+      <RowTool label={`Rename ${pane.name}`} onRun={() => rename(pane.id)}><Icon name="edit" /></RowTool>
+      <RowTool label={`Close ${pane.name}`} onRun={() => close(pane.id)}><Icon name="close" /></RowTool>
     </button>
   );
 });

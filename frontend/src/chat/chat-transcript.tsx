@@ -1,3 +1,4 @@
+import { KindIcon } from "../ui/atoms/kind-icon";
 // The scrolling message list. Sticks to the bottom while you are there; scroll up to read and a button brings you back.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChatItemView } from "./chat-item-view";
@@ -22,9 +23,8 @@ export function ChatTranscript({ chat }: { chat: Chat }) {
       <div className="chat-scroll" ref={box} role="log" aria-live="polite"
         onScroll={(e) => { const el = e.currentTarget; setStuck(el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM); }}>
         <div className="chat-col">
-          {!items.length ? <div className="chat-hint">Ask anything about this project. Paste or drop a screenshot to show what you mean.</div> : null}
           {items.map((item) => <ChatItemView key={item.id} chatId={chat.id} item={item} />)}
-          {showWorking ? <div className="working"><span className="spin" /> Working…</div> : null}
+          {showWorking ? <div className="working"><KindIcon kind="claude-chat" /> Working…</div> : null}
         </div>
       </div>
       {!stuck ? <button className="to-latest" onClick={() => { setStuck(true); toBottom(); }}>Jump to latest ↓</button> : null}

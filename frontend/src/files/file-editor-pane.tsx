@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Right panel of the Files view: header (name, dirty, stale, tabs, save) and the editor or the diff of the open file.
 import { useEffect, useSyncExternalStore } from "react";
 import type { Space } from "../core/protocol-types";
@@ -55,7 +56,7 @@ export function FileEditorPane({ space, ui, file, status, content, diff, stale, 
     <div className="panel focus grow" style={{ minWidth: 0 }}>
       <FileTabs space={space} tabs={tabs} active={file} status={status} onPick={onPickTab} onClose={onCloseTab} />
       <div className="ph">
-        <button className="btn mobile-only" aria-label="Back to files" onClick={() => patchFileUi(space.id, { stage: "tree" })}>‹</button>
+        <button className="btn mobile-only" aria-label="Back to files" onClick={() => patchFileUi(space.id, { stage: "tree" })}><Icon name="back" /></button>
         <FileIcon name={file.split("/").pop() || file} />
         <Breadcrumb file={file} />
         {dirty ? <span className="fdirty" title="Unsaved changes">●</span> : null}

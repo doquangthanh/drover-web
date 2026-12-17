@@ -1,3 +1,5 @@
+import { KindIcon } from "../ui/atoms/kind-icon";
+import { Icon } from "../ui/atoms/icon";
 // Chats in the sidebar's Agents list. Click opens; double-click or F2 renames in place; Delete, middle-click or × removes.
 import { memo } from "react";
 import { openContextMenu } from "../core/context-menu-store";
@@ -9,13 +11,7 @@ import { StateMark } from "../ui/atoms/state-mark";
 import { chatActions } from "./chat-actions";
 import type { Chat } from "./chat-types";
 
-const Bubble = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="chat-ico">
-    <path d="M4 5h16v11H9l-5 4z" />
-  </svg>
-);
-
-function RowTool({ label, onRun, children }: { label: string; onRun: () => void; children: string }) {
+function RowTool({ label, onRun, children }: { label: string; onRun: () => void; children: React.ReactNode }) {
   return (
     <span className="sclose" role="button" tabIndex={0} title={label} aria-label={label}
       onClick={(e) => { e.stopPropagation(); onRun(); }}
@@ -38,13 +34,13 @@ const ChatRow = memo(function ChatRow({ chat, on }: { chat: Chat; on: boolean })
         { label: "Rename…", hint: "F2", run: rename },
         { label: "Delete chat", hint: "Del", danger: true, run: remove },
       ])}>
-      <Bubble />
+      <KindIcon kind="claude-chat" />
       {renaming ? <InlineNameInput value={chat.name} onCommit={(n) => chatActions.setChatName(chat.id, n)} />
         : <span className="nm grow trunc">{chat.name}</span>}
       <span className="t">{ago(chat.updated_at)}</span>
       <StateMark pane={{ state: chat.state }} />
-      <RowTool label={`Rename ${chat.name}`} onRun={rename}>✎</RowTool>
-      <RowTool label={`Delete ${chat.name}`} onRun={remove}>×</RowTool>
+      <RowTool label={`Rename ${chat.name}`} onRun={rename}><Icon name="edit" /></RowTool>
+      <RowTool label={`Delete ${chat.name}`} onRun={remove}><Icon name="close" /></RowTool>
     </button>
   );
 });

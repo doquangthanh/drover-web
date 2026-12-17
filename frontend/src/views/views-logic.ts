@@ -1,4 +1,4 @@
-// Pure helpers of the alt views (inbox filtering, agent tree flattening, labels). No React, easy to unit test.
+// Pure helpers of the alt views (inbox filtering, labels). No React, easy to unit test.
 import type { Pane } from "../core/protocol-types";
 
 /** Panes carry the agent that started them (`dr run`) as `parent`. */
@@ -37,42 +37,3 @@ export function channelLabel(v: unknown, all = false): string {
 }
 
 /** `guides[i]`: the ancestor at depth i still has siblings below, so its connector line keeps going. */
-export interface TreeRow { pane: AgentPane; guides: boolean[]; last: boolean }
-
-/** Depth-first flattening for the connector-line tree. A helper whose parent was closed becomes a root. */
-export function treeRows(panes: AgentPane[]): TreeRow[] {
-  const ids = new Set(panes.map((p) => p.id));
-  const isRoot = (p: AgentPane) => !p.parent || !ids.has(p.parent);
-  const out: TreeRow[] = [];
-  const seen = new Set<string>();
-  const walk = (parent: string | null, guides: boolean[]) => {
-    const kids = panes.filter((p) => !seen.has(p.id) && (parent === null ? isRoot(p) : p.parent === parent));
-    kids.forEach((p, i) => {
-      const last = i === kids.length - 1;
-      seen.add(p.id);
-      out.push({ pane: p, guides, last });
-      walk(p.id, [...guides, !last]);
-    });
-  };
-  walk(null, []);
-  return out;
-}
-
-/** Rows whose name matches `query`, plus their ancestors so the tree shape stays readable. */
-export function filterTreeRows(rows: TreeRow[], query: string): TreeRow[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return rows;
-  const byId = new Map(rows.map((r) => [r.pane.id, r.pane]));
-  const keep = new Set<string>();
-  for (const { pane } of rows) {
-    if (!`${pane.name || ""} ${pane.title || ""}`.toLowerCase().includes(q)) continue;
-    for (let p: AgentPane | undefined = pane; p && !keep.has(p.id); p = p.parent ? byId.get(p.parent) : undefined) keep.add(p.id);
-  }
-  return rows.filter((r) => keep.has(r.pane.id));
-}
-
-export const MESSAGE_VERB: Record<string, string> = {
-  spawn: "started", wait: "is waiting for", send: "→", keys: "pressed keys in", read: "read", done: "finished for",
-  blocked: "needs an answer — asked", denied: "tried to answer for", exited: "exited, reported to",
-  "sub-start": "delegated to sub-agent", "sub-done": "returned to",
-};

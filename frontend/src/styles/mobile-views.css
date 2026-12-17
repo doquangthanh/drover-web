@@ -39,7 +39,7 @@
   .card .top, .lrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
   .lrow { min-height: 60px; }
   .card .top > :nth-child(1), .lrow > :nth-child(1) { grid-area: 1 / 1 / 3 / 2; width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
-  .card .top > :nth-child(2), .lrow > :nth-child(2) { grid-area: 1 / 2; font-size: 15.5px; font-weight: 500; }
+  .card .top > :nth-child(2), .lrow > :nth-child(2) { grid-area: 1 / 2; font-size: 15.5px; font-weight: 550; }
   .card .top > :nth-child(3), .lrow > :nth-child(3) { grid-area: 2 / 2; margin-top: 3px; font-size: 13px; color: var(--muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card .top > :nth-child(4), .lrow > :nth-child(4) { grid-area: 1 / 3 / 3 / 4; }

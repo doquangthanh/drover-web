@@ -1,7 +1,8 @@
+import { Icon } from "../ui/atoms/icon";
 // An agent's terminal docked beside the editor in the Files view, so code and agent are on screen together.
 // The workspace keeps its terminals mounted, so the xterm element is borrowed and handed back where it came from.
 import { useLayoutEffect, useMemo, useRef } from "react";
-import type { Space } from "../core/protocol-types";
+import type { Pane, Space } from "../core/protocol-types";
 import { useStore } from "../core/store";
 import { sortedPanesOf } from "../shell/shell-logic";
 import { getTerminal } from "../terminals/terminal-registry";
@@ -27,11 +28,17 @@ function DockTerminal({ paneId }: { paneId: string }) {
   return <div ref={ref} className="adock-term" />;
 }
 
+/** The pane the dock shows: the one chosen in its list, else the focused agent, else the first live pane. */
+export function dockedPane(panes: Pane[], spaceId: string, ui: FileUi, focused: string | null): Pane | undefined {
+  const list = sortedPanesOf(panes, spaceId).filter((p) => p.state !== "exited");
+  return list.find((p) => p.id === ui.dockPane) ?? pickAgentPane(panes, spaceId, focused) ?? list[0];
+}
+
 export function AgentDock({ space, ui }: { space: Space; ui: FileUi }) {
   const panes = useStore((s) => s.panes);
   const focused = useStore((s) => s.ui.focusedPane);
   const list = useMemo(() => sortedPanesOf(panes, space.id).filter((p) => p.state !== "exited"), [panes, space.id]);
-  const current = list.find((p) => p.id === ui.dockPane) ?? pickAgentPane(panes, space.id, focused) ?? list[0];
+  const current = dockedPane(panes, space.id, ui, focused);
   if (!current) return null;
   if (ui.dock === false) {
     return <button className="adock-tab" title="Show the agent beside the editor" onClick={() => patchFileUi(space.id, { dock: true })}>Agent ▸</button>;
@@ -48,7 +55,7 @@ export function AgentDock({ space, ui }: { space: Space; ui: FileUi }) {
           </select>
           : <span className="adock-name">{label(current)}</span>}
         <span className="grow" />
-        <button className="ibtn" aria-label="Hide the agent" title="Hide" onClick={() => patchFileUi(space.id, { dock: false })}>✕</button>
+        <button className="ibtn" aria-label="Hide the agent" title="Hide" onClick={() => patchFileUi(space.id, { dock: false })}><Icon name="close" /></button>
       </div>
       <DockTerminal paneId={current.id} />
     </div>

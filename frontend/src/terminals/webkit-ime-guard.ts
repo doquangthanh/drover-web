@@ -1,4 +1,4 @@
-// WebKitGTK (the Tauri window on Linux) with ibus in its no-preedit mode (e.g. Vietnamese Telex) sends letters as
+// WebKit (Safari on phones; formerly WebKitGTK on Linux) with an IME in its no-preedit mode (e.g. Vietnamese Telex) sends letters as
 // keyup only, then commits each word as keydown(229) + input(insertFromComposition, data = the word) + compositionend,
 // with no compositionstart. xterm's keydown(229) path then diffs its textarea wrongly and re-sends everything typed
 // so far ("echo echo ..."). In WebKit (not Chromium) this module takes that path over: the 229 keydown is ignored,

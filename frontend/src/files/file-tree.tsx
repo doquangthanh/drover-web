@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Left panel of the Files view: all files (lazy folders) or only the changed ones.
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Space } from "../core/protocol-types";
@@ -38,8 +39,8 @@ export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggle
       <div className="ph">
         <b className="trunc">{space.name}</b><span className="grow" />
         {seg("All", false)}{seg(`Changed${changed.length ? ` ${changed.length}` : ""}`, true)}
-        <button className="btn" title="New file" onClick={onNewFile}>+</button>
-        <button className="btn" title="Reload" onClick={onReload}>↻</button>
+        <button className="btn" title="New file" onClick={onNewFile}><Icon name="plus" /></button>
+        <button className="btn" title="Reload" onClick={onReload}><Icon name="restart" /></button>
       </div>
       <div className="pb-body ftree">
         {ui.only

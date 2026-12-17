@@ -2,6 +2,7 @@
 // body[data-m] is "home" (agent list), "pane" (one terminal, full screen) or "view" (Inbox, Files, Changes, ...).
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { AddMenuButton } from "./add-menu-button";
 import { allActions } from "../actions/build-actions";
 import { getActions } from "../core/keys";
 import { useStore } from "../core/store";
@@ -10,15 +11,15 @@ import { Icon, type IconName } from "../ui/atoms/icon";
 import { mobileMode } from "./shell-logic";
 
 const TABS: [string, IconName, string][] = [
-  ["home", "layers", "Agents"], ["inbox", "inbox", "Inbox"], ["files", "folder", "Files"], ["changes", "branch", "Changes"],
+  ["home", "agent", "Agents"], ["inbox", "inbox", "Inbox"], ["files", "folder", "Files"], ["changes", "branch", "Changes"],
   ["more", "more", "More"],
 ];
 const MORE: [string, IconName, string][] = [
-  ["tree", "tree", "Agent tree"], ["runs", "layers", "Runs (experimental)"], ["machines", "server", "Machines"], ["settings", "gear", "Settings"],
+  ["runs", "runs", "Runs (experimental)"], ["machines", "server", "Machines"], ["settings", "gear", "Settings"],
   ["server", "server", "drover-server"], ["search", "search", "Jump to a terminal"], ["palette", "keyboard", "Command palette"],
   ["help", "keyboard", "Keyboard shortcuts"],
 ];
-const VIEWS_IN_MORE = new Set(["tree", "runs", "machines", "settings", "server"]);
+const VIEWS_IN_MORE = new Set(["runs", "machines", "settings", "server"]);
 
 function openMore(): void {
   openModal({
@@ -74,7 +75,7 @@ export function MobileNav() {
           </button>
         ))}
       </nav>
-      <button id="fab" aria-label="New terminal" onClick={() => allActions.newAgent()}><Icon name="plus" />New terminal</button>
+      <AddMenuButton mobile />
     </>,
     document.body,
   );

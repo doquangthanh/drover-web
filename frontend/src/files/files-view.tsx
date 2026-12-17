@@ -6,6 +6,7 @@ import { useIsPhone } from "../core/viewport";
 import { confirmBox, promptText } from "../overlays/modal-dialogs";
 import { dropDoc, isDirty, setSaveHandler, setSendHandler } from "./ace-editor-registry";
 import { sendSelectionToAgent } from "./send-to-agent";
+import { useInSidePanel } from "../shell/side-panel-store";
 import { AgentDock } from "./agent-dock";
 import { FileEditorPane } from "./file-editor-pane";
 import { FileTree } from "./file-tree";
@@ -16,6 +17,7 @@ import { docKey, useFilesData } from "./use-files-data";
 function FilesBody({ space }: { space: Space }) {
   const ui = useFilesUi((s) => s.bySpace[space.id]) ?? DEFAULT_UI;
   const phone = useIsPhone();
+  const inPanel = useInSidePanel(); // the agent is already in the centre
   const { data, loadDir, openFile, refresh, save, createFile, discardEdits } = useFilesData(space);
 
   useEffect(() => { setSaveHandler(() => { void save(); }); return () => setSaveHandler(null); }, [save]);
@@ -70,7 +72,7 @@ function FilesBody({ space }: { space: Space }) {
   ) : <div className="panel grow"><div className="meta" style={{ padding: 14 }}>Pick a file on the left to read or edit it.</div></div>;
 
   const showFile = phone && ui.file && ui.stage === "file";
-  return <div className="vsplit">{phone ? (showFile ? viewer : tree) : <>{tree}{viewer}<AgentDock space={space} ui={ui} /></>}</div>;
+  return <div className="vsplit">{phone ? (showFile ? viewer : tree) : <>{tree}{viewer}{inPanel ? null : <AgentDock space={space} ui={ui} />}</>}</div>;
 }
 
 export default function FilesView() {

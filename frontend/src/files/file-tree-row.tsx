@@ -1,4 +1,7 @@
-import { memo } from "react";
+import { memo, type MouseEvent } from "react";
+
+/** Right-click on a row (Files): `path` without a trailing "/", `dir` for folders. */
+export type RowMenu = (e: MouseEvent, path: string, dir: boolean) => void;
 import { FileIcon } from "./file-icon";
 
 const BADGE: Record<string, string> = { M: "M", A: "A", D: "D", R: "R", "?": "U" };
@@ -9,13 +12,13 @@ export function StatusBadge({ s }: { s: string }) {
 
 interface RowProps {
   name: string; path: string; dir: boolean; open: boolean; depth: number; selected: boolean;
-  status: string | null; dirChanged: boolean; dirty: boolean; onPick: (path: string, dir: boolean) => void;
+  status: string | null; dirChanged: boolean; dirty: boolean; onPick: (path: string, dir: boolean) => void; onMenu?: RowMenu;
 }
 
 export const FileTreeRow = memo(function FileTreeRow(p: RowProps) {
   return (
     <button className={"fileitem" + (p.selected ? " on" : "")} style={{ paddingLeft: `${10 + p.depth * 14}px` }} title={p.path}
-      onClick={() => p.onPick(p.path, p.dir)}>
+      onClick={() => p.onPick(p.path, p.dir)} onContextMenu={p.onMenu ? (e) => p.onMenu!(e, p.path, p.dir) : undefined}>
       <span className="caret">{p.dir ? (p.open ? "▾" : "▸") : ""}</span>
       <FileIcon name={p.name} dir={p.dir} open={p.open} />
       <span className="mono grow trunc">{p.name}</span>
@@ -26,12 +29,13 @@ export const FileTreeRow = memo(function FileTreeRow(p: RowProps) {
 });
 
 /** A row of the "Changed" list: a changed file, or an untracked folder (path ends with "/"). */
-export const ChangedRow = memo(function ChangedRow({ path, status, selected, onPick }: {
-  path: string; status: string; selected: boolean; onPick: (clean: string, dir: boolean) => void;
+export const ChangedRow = memo(function ChangedRow({ path, status, selected, onPick, onMenu }: {
+  path: string; status: string; selected: boolean; onPick: (clean: string, dir: boolean) => void; onMenu?: RowMenu;
 }) {
   const dir = path.endsWith("/"), clean = dir ? path.slice(0, -1) : path;
   return (
-    <button className={"fileitem" + (selected ? " on" : "")} title={clean} onClick={() => onPick(clean, dir)}>
+    <button className={"fileitem" + (selected ? " on" : "")} title={clean} onClick={() => onPick(clean, dir)}
+      onContextMenu={onMenu ? (e) => onMenu(e, clean, dir) : undefined}>
       <FileIcon name={clean.split("/").pop() || clean} dir={dir} />
       <span className="mono grow trunc">{clean}</span>
       <StatusBadge s={status} />

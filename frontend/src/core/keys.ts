@@ -9,6 +9,10 @@ export const SHORTCUTS: ShortcutGroup[] = [
   ["General", [["Ctrl+Shift+P", "Command palette", "palette"], ["F1", "Command palette", "palette"],
     ["Ctrl+P", "Jump to a terminal", "search"], ["Ctrl+B", "Toggle sidebar", "toggleSidebar"],
     ["Ctrl+,", "Settings", "settings"], ["Ctrl+K Ctrl+S", "Keyboard shortcuts", "help"]]],
+  ["Quick actions", [["Ctrl+Shift+A", "Choose agent", "chooseAgent"], ["Ctrl+Shift+T", "New terminal tab", "newTab"],
+    ["Ctrl+Shift+H", "New Claude chat", "quickChat"], ["Ctrl+Shift+B", "New browser tab", "quickBrowser"],
+    ["Ctrl+Shift+N", "New space", "newSpace"], ["Ctrl+Shift+PageUp", "Move tab left", "moveTabLeft"],
+    ["Ctrl+Shift+PageDown", "Move tab right", "moveTabRight"]]],
   ["Terminals & tabs", [["Ctrl+Shift+`", "New terminal", "newAgent"], ["Ctrl+N", "New tab", "newTab"],
     ["Ctrl+W", "Close tab", "closeCurrentTab"], ["Ctrl+Tab", "Next tab", "nextTab"], ["Ctrl+Shift+Tab", "Previous tab", "prevTab"],
     ["Ctrl+PageDown", "Next tab", "nextTab"], ["Ctrl+PageUp", "Previous tab", "prevTab"], ["Alt+1–9", "Go to tab 1–9", "gotoTab"],
@@ -19,7 +23,7 @@ export const SHORTCUTS: ShortcutGroup[] = [
     ["Ctrl+K ←→", "Swap with previous / next pane", "swapPrev"], ["Ctrl+K Shift+←↑↓→", "Resize pane (Alt: bigger)", "resizePane"],
     ["Ctrl+K Ctrl+M", "Zoom pane", "zoom"]]],
   ["Views & agents", [["Ctrl+Shift+E", "Files", "files"], ["Ctrl+Shift+G", "Changes / worktrees", "changes"],
-    ["Ctrl+Shift+I", "Inbox", "inbox"], ["Ctrl+Shift+M", "Machines", "machines"], ["Ctrl+Shift+A", "Agent tree", "tree"],
+    ["Ctrl+Shift+I", "Inbox", "inbox"], ["Ctrl+Shift+M", "Machines", "machines"],
     ["F8", "Next agent that needs you", "nextBlocked"], ["Shift+F8", "Next finished agent", "nextDone"]]],
   // Handled inside the file editor / terminal links, not by directAction (the editor keeps its own keys).
   ["Code", [["Ctrl+Click", "Open a file path from a terminal", "openPath"], ["Ctrl+S", "Save the open file", "save"],
@@ -37,12 +41,14 @@ export function getActions(): Actions { return actions; }
 
 /** The slice of KeyboardEvent the handler needs (lets tests pass plain objects). */
 export interface KeyLike {
-  type: string; key: string; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; preventDefault(): void;
+  type: string; key: string; repeat?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean; preventDefault(): void;
 }
 
 const CTRL: Record<string, string> = { j: "toggleDock", p: "search", b: "toggleSidebar", n: "newTab", w: "closeCurrentTab", f: "find", "\\": "splitRight", ",": "settings", PageDown: "nextTab", PageUp: "prevTab" };
 // Shift changes ev.key on a US layout: ` -> ~, 5 -> %, \ -> |
-const CTRL_SHIFT: Record<string, string> = { p: "palette", e: "files", g: "changes", i: "inbox", m: "machines", a: "tree", "~": "newAgent", "`": "newAgent", "%": "splitRight", "5": "splitRight" };
+const CTRL_SHIFT: Record<string, string> = {
+  a: "chooseAgent", t: "newTab", h: "quickChat", b: "quickBrowser", n: "newSpace",
+  PageUp: "moveTabLeft", PageDown: "moveTabRight", p: "palette", e: "files", g: "changes", i: "inbox", m: "machines", "~": "newAgent", "`": "newAgent", "%": "splitRight", "5": "splitRight" };
 const FOCUS: Record<string, string> = { ArrowLeft: "focusLeft", ArrowRight: "focusRight", ArrowUp: "focusUp", ArrowDown: "focusDown" };
 const ARROWS = Object.keys(FOCUS);
 
@@ -134,6 +140,7 @@ export function handleKey(ev: KeyLike, paneId: string | null = null): boolean {
   const direct = directAction(ev);
   if (direct && actions[direct.action]) {
     ev.preventDefault();
+    if (ev.repeat && ["newSpace", "newAgent", "newTab", "quickBrowser", "quickChat", "chooseAgent"].includes(direct.action)) return false;
     actions[direct.action]({ key: direct.key, paneId });
     return false;
   }
@@ -158,7 +165,7 @@ export function installGlobalKeys(): () => void {
     // The file editor keeps its own Ctrl+F / Ctrl+P / Ctrl+B ..., but the agent dock toggle works from it too.
     if (t && t.closest && t.closest(".ace_editor") && !ui.prefix && directAction(ev)?.action !== "toggleDock") return;
     const inField = !!t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t as HTMLElement).isContentEditable);
-    if (inField && !ui.prefix && !ev.ctrlKey && !/^F\d$/.test(ev.key)) return;
+    if (inField && !ui.prefix && !ev.ctrlKey && !/^F\d$/.test(ev.key) && directAction(ev)?.action !== "gotoTab") return;
     if (!inField && !ui.prefix && ev.key === "?" && !ev.ctrlKey && !ev.altKey && actions.help) { ev.preventDefault(); actions.help(); return; }
     if (handleKey(ev, ui.focusedPane || null) === false) ev.stopPropagation();
   };

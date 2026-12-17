@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // One task in detail: its spec, what it depends on, every attempt (dispatch) with the worker's actions.
 import type { Pane } from "../core/protocol-types";
 import { keepOpen, openPane, readOutput, releaseWorker, retryTask, showPreamble, stopWorker, toggleBlocked } from "./orch-actions";
@@ -17,7 +18,7 @@ export function TaskPanel({ task, run, snap, panes, onClose }: Props) {
       <header className="or-panel-head">
         <div className="grow"><div className="meta mono">{shortId(task.id)}</div><h2>{task.title}</h2></div>
         <StateChip chip={chip} />
-        <button className="ibtn" aria-label="Close" onClick={onClose}>✕</button>
+        <button className="ibtn" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
       </header>
       <div className="or-panel-body">
         <div><div className="meta">Spec</div><div className="or-spec">{task.spec || <span className="meta">no spec</span>}</div></div>

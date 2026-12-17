@@ -1,13 +1,10 @@
-// Terminal font, like a terminal app's profile font. Choose it in Settings > Appearance. Precedence: this device's
-// choice (localStorage) > the system terminal's font (the daemon reads GNOME Terminal's) > the browser's monospace
-// at 13 px (12 on a phone).
-import { isPhone } from "./viewport";
+// Use the same profile for local and remote agents unless this device explicitly overrides it.
+export const defaultTerminalFont = { family: "DejaVu Sans Mono", size: 14, fontWeight: 600, lineHeight: 1 } as const;
 
 export interface TerminalFont { family: string; size: number }
 
 const KEY = "drover-terminal-font";
 const listeners = new Set<() => void>();
-let server: TerminalFont = { family: "", size: 0 };
 let cached: TerminalFont | null = null;
 
 function stored(): Partial<TerminalFont> {
@@ -22,13 +19,13 @@ function clampSize(n: unknown): number {
   return Number.isFinite(v) && v > 0 ? Math.min(40, Math.max(8, Math.round(v))) : 0;
 }
 
-/** The chosen family and size before defaults; empty / 0 mean "not set". Stable object for useSyncExternalStore. */
+/** Effective terminal profile. Stable object for useSyncExternalStore. */
 export function chosenTerminalFont(): TerminalFont {
   if (!cached) {
     const own = stored();
     cached = {
-      family: (typeof own.family === "string" && own.family.trim()) || server.family,
-      size: clampSize(own.size) || server.size,
+      family: (typeof own.family === "string" && own.family.trim()) || defaultTerminalFont.family,
+      size: clampSize(own.size) || defaultTerminalFont.size,
     };
   }
   return cached;
@@ -44,22 +41,16 @@ export function terminalFontFamily(): string {
   return `${quoted}ui-monospace, monospace`;
 }
 
-export function terminalFontSize(): number { return chosenTerminalFont().size || (isPhone() ? 12 : 13); }
+export function terminalFontSize(): number { return chosenTerminalFont().size; }
 
 export function onTerminalFontChange(fn: () => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
 const notify = () => { cached = null; listeners.forEach((fn) => fn()); };
 
-/** Save this device's choice; null clears it (back to the system terminal's font). */
+/** Save this device's choice; null clears it (back to the default profile). */
 export function setTerminalFont(font: Partial<TerminalFont> | null): void {
   try {
     if (font) localStorage.setItem(KEY, JSON.stringify({ family: font.family?.trim() || "", size: clampSize(font.size) }));
     else localStorage.removeItem(KEY);
   } catch { /* private mode: applies for this session only */ }
   notify();
-}
-
-export function setServerTerminalFont(raw: unknown): void {
-  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<TerminalFont>;
-  const next = { family: typeof r.family === "string" ? r.family : "", size: clampSize(r.size) };
-  if (next.family !== server.family || next.size !== server.size) { server = next; notify(); }
 }

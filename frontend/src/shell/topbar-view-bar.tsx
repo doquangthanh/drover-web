@@ -4,6 +4,7 @@ import { useStore } from "../core/store";
 import { Icon } from "../ui/atoms/icon";
 import { VIEW_TITLES } from "./shell-logic";
 import { useTopExtra } from "./top-extra-store";
+import { WindowControls } from "./window-controls";
 
 export function TopbarViewBar({ view }: { view: string }) {
   const [title, hint] = VIEW_TITLES[view] || [""];
@@ -27,6 +28,7 @@ export function TopbarViewBar({ view }: { view: string }) {
         </div>
       ) : files ? <span className="meta desk">Ctrl+Shift+E · refreshes every 3 s while agents edit</span> : null}
       <span className="desk row">{extra?.right}</span>
+      <WindowControls />
     </>
   );
 }

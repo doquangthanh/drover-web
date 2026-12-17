@@ -1,3 +1,5 @@
+import { ChatView } from "./chat/chat-view";
+import { activeExtra, closeExtra } from "./workspace/extra-tabs";
 // App shell: every component renders into a static element of index.html via a portal.
 import { useEffect } from "react";
 import { useStore } from "./core/store";
@@ -11,6 +13,7 @@ import { ContextMenu } from "./shell/context-menu";
 import { UpdateOverlay } from "./shell/update-overlay";
 import { Toasts } from "./shell/toasts";
 import { Topbar } from "./shell/topbar";
+import { WindowResizeEdges } from "./shell/window-controls";
 import { viewFor } from "./views/view-registry";
 import { Workspace } from "./workspace/workspace";
 
@@ -19,7 +22,16 @@ function ViewSwitch() {
   const view = useStore((s) => s.ui.view);
   const paneOpen = useStore((s) => !!s.ui.mobilePane);
   const workspace = view === "workspace";
-  const AltView = viewFor(view);
+  const extra = useStore((s) => activeExtra(s.ui));
+  const tabs = useStore((s) => s.ui.extraTabs);
+  const spaces = useStore((s) => s.spaceById);
+  useEffect(() => {
+    for (const tab of tabs) if (!spaces.has(tab.spaceId)) closeExtra(tab.id);
+  }, [spaces, tabs]);
+  useEffect(() => {
+    if (view === "browser-tab" && !extra) useStore.getState().setUi({ view: "workspace" });
+  }, [view, extra]);
+  const AltView = extra?.kind === "chat" ? undefined : viewFor(view);
   useEffect(() => {
     const ws = document.getElementById("workspace");
     const alt = document.getElementById("altview");
@@ -30,7 +42,14 @@ function ViewSwitch() {
   return (
     <>
       <Workspace />
-      <HostPortal id="altview">{AltView ? <AltView /> : null}</HostPortal>
+      <HostPortal id="altview">
+        {tabs.filter(t => t.kind === "chat").map(t => (
+          <div key={t.id} hidden={extra?.id !== t.id} style={{ height: "100%" }}>
+            <ChatView id={t.id} />
+          </div>
+        ))}
+        {AltView ? <AltView /> : null}
+      </HostPortal>
     </>
   );
 }
@@ -44,6 +63,7 @@ export function App() {
       <StatusBar />
       <MobileNav />
       <Toasts />
+      <WindowResizeEdges />
       <ConnBanner />
       <UpdateOverlay />
       <ModalHost />

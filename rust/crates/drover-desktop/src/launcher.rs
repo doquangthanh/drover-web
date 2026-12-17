@@ -86,7 +86,8 @@ fn install_if_older(app: &Path, tag: &str) -> Result<(), String> {
     if is_bundle(app) && version_tuple(&have) >= version_tuple(tag) {
         return Ok(());
     }
-    tauri::async_runtime::block_on(install_release(app, tag))?;
+    let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e| e.to_string())?;
+    rt.block_on(install_release(app, tag))?;
     add_to_start_menu(app);
     Ok(())
 }

@@ -1,3 +1,4 @@
+import { activeExtra } from "../workspace/extra-tabs";
 // #topbar: workspace tabs, or the view bar for full-page views, plus the phone-only heads.
 import { useEffect } from "react";
 import { useStore } from "../core/store";
@@ -8,12 +9,13 @@ import { TopbarViewBar } from "./topbar-view-bar";
 
 export function Topbar() {
   const view = useStore((s) => s.ui.view);
-  const workspace = view === "workspace";
+  const extra = useStore(s => !!activeExtra(s.ui));
+  const workspace = view === "workspace" || extra;
   useEffect(() => { document.getElementById("topbar")?.classList.toggle("vbar", !workspace); }, [workspace]);
   return (
     <HostPortal id="topbar">
       {workspace ? <TopbarTabs /> : <TopbarViewBar view={view} />}
-      {workspace ? <MobilePaneHead /> : view === "inbox" ? <MobileInboxHead /> : null}
+      {view === "workspace" ? <MobilePaneHead /> : view === "inbox" ? <MobileInboxHead /> : null}
     </HostPortal>
   );
 }

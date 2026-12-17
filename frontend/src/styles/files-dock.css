@@ -1,7 +1,7 @@
 /* Agent terminal docked beside the editor (files/agent-dock.tsx). Desktop and tablet only: the phone shows tree OR file. */
 .adock { width: min(460px, 40%); flex: none; }
 .adock .ph { height: 34px; font-size: 12px; }
-.adock-name, .adock-pick { font-weight: 500; }
+.adock-name, .adock-pick { font-weight: 550; }
 .adock-pick { height: 24px; max-width: 220px; background: var(--raised); border: 1px solid var(--border2); border-radius: 6px; padding: 0 6px; color: var(--fg); }
 .adock-term { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--pane); }
 .adock-term .xterm { height: 100%; padding: 8px 4px 4px 10px; }

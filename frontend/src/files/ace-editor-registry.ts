@@ -43,7 +43,7 @@ export function getEditor(): Promise<Shared> {
     el.className = "fcode";
     ace.config.set("basePath", "/static/vendor/ace");
     const editor = ace.edit(el, {
-      fontFamily: '"JetBrains Mono", ui-monospace, Consolas, monospace', fontSize: 13, showPrintMargin: false,
+      fontFamily: '"DejaVu Sans Mono", ui-monospace, monospace', fontSize: 14, showPrintMargin: false,
       scrollPastEnd: 0.25, highlightActiveLine: true, tabSize: 4, useSoftTabs: true,
     });
     editor.renderer.setScrollMargin(6, 0);

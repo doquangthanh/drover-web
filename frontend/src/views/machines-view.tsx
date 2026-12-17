@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Machines: connection cards + "Add a machine" form. The form owns its state, so store updates never reset it.
 import { useEffect } from "react";
 import { useStore } from "../core/store";
@@ -11,7 +12,7 @@ export default function MachinesView() {
   const agents = useStore((s) => s.raw.panes?.length || 0);
 
   useEffect(() => {
-    setTopExtra("machines", { right: <button className="btn pri" onClick={() => document.getElementById("m-a")?.focus()}>+ Add machine</button> });
+    setTopExtra("machines", { right: <button className="btn pri" onClick={() => document.getElementById("m-a")?.focus()}><Icon name="plus" />Add machine</button> });
     return () => clearTopExtra("machines");
   }, []);
 
