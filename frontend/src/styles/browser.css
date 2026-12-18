@@ -22,3 +22,11 @@
 .bw-inc.off { opacity: .5; cursor: default; }
 .bw-thumb { padding: 0; border: 1px solid var(--border2); border-radius: 4px; background: var(--pane); cursor: zoom-in; line-height: 0; }
 .bw-thumb img { max-height: 48px; max-width: 160px; display: block; border-radius: 3px; }
+
+.bw-pick { margin: 6px; padding: 12px; gap: 8px; border: 1px solid var(--border2); border-radius: 12px; background: var(--card); }
+.bw-pick-head small { white-space: nowrap; color: var(--muted); }
+.bw-components, .bw-source { overflow-wrap: anywhere; color: var(--muted); }
+.bw-source { align-self: start; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--accent); font: 12px var(--mono); text-align: left; background: transparent; border: 0; }
+.bw-pick summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+.bw-pick .bw-extras { margin-top: 6px; }
+.bw-pick > .row:last-child { flex-wrap: wrap; }

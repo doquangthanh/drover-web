@@ -1,4 +1,5 @@
 // Connection card of one remote machine (and the fixed "This computer" card).
+import { confirmBox } from "../overlays/modal-dialogs";
 import { conn } from "../core/connection";
 import type { Machine } from "../core/protocol-types";
 import { errorToast } from "../core/toast-store";
@@ -11,37 +12,25 @@ function StatusPill({ m }: { m: Machine }) {
   return <span className="pill bad">{m.status === "retrying" ? "Retrying" : "Unreachable"}</span>;
 }
 
-export function LocalCard({ spaces, agents }: { spaces: number; agents: number }) {
-  return (
-    <div className="mc">
-      <div className="top"><Icon name="monitor" /><b className="grow">This computer</b><span className="pill ok">Connected</span></div>
-      <div className="st"><span>{`${spaces} spaces`}</span><span>{`${agents} agents`}</span></div>
-    </div>
-  );
+export function LocalCard() {
+  return <div className="machine-entry">
+    <Icon name="monitor" /><b className="grow">This computer</b><span className="pill ok">Connected</span>
+  </div>;
 }
 
 export function MachineCard({ m }: { m: Machine }) {
-  const snap = m.snapshot || {};
-  const panes = snap.panes || [];
-  const retry = typeof m.retry_at === "number" ? Math.max(0, Math.round(m.retry_at - Date.now() / 1000)) : 0;
-  const on = m.status === "connected";
-  const need = panes.filter((p) => p.state === "blocked").length;
-  const version = (m.info as { version?: string } | undefined)?.version;
-  return (
-    <div className="mc">
-      <div className="top"><Icon name="server" /><b className="grow">{m.alias}</b><StatusPill m={m} /></div>
-      {on ? (
-        <div className="st"><span>{`dr ${version || "?"}`}</span><span>{`${(snap.spaces || []).length} spaces`}</span><span>{`${panes.length} agents`}</span></div>
-      ) : (
-        <div className="st">{retry ? <span>{`retry in ${retry}s`}</span> : null}</div>
-      )}
-      <div className="meta mono">{String(m.target ?? "")}</div>
-      {on && need ? <div className="meta">{`${need} need${need > 1 ? "" : "s"} you`}</div>
-        : !on ? <div className="meta">{m.error || "Agents there keep running; you'll see them when it's back."}</div> : null}
-      <div className="row">
-        {on ? <button className="btn" onClick={() => hooks.openNewAgent({ machine: m.alias })}>New agent here</button> : null}
-        <button className="btn danger" onClick={() => conn.rpc("machine.remove", { alias: m.alias }).catch(errorToast)}>Remove</button>
-      </div>
-    </div>
-  );
+  async function remove() {
+    if (await confirmBox("Remove machine?", m.alias, "Remove", true)) {
+      await conn.rpc("machine.remove", { alias: m.alias }).catch(errorToast);
+    }
+  }
+  return <div className="machine-entry">
+    <Icon name="server" />
+    <div className="grow machine-identity"><b>{m.alias}</b><small>{String(m.target ?? "")}</small></div>
+    <StatusPill m={m} />
+    {m.status === "connected" && <button className="ibtn" title="New agent here" aria-label={`New agent on ${m.alias}`}
+      onClick={() => hooks.openNewAgent({ machine: m.alias })}><Icon name="plus" /></button>}
+    <button className="ibtn" title="Remove machine" aria-label={`Remove ${m.alias}`} onClick={remove}><Icon name="close" /></button>
+    {m.error && m.status !== "connected" && <small className="machine-error">{String(m.error)}</small>}
+  </div>;
 }

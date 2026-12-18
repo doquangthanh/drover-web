@@ -18,7 +18,6 @@ export const BASE_COMMANDS: PaletteCommand[] = [
   ["Agents", "Restart agent and resume session", "restart", "", "restart"],
   ["Agents", "Send Esc to agent", "sendEsc", "", "close"],
   ["Agents", "Rename pane", "rename", "F2", "keyboard"],
-  ["Agents", "Runs: tasks done by worker agents (experimental)", "runs", "", "layers"],
   ["Layout", "Split right", "splitRight", "Ctrl+\\", "split"],
   ["Layout", "Split down", "splitDown", "Ctrl+K Ctrl+\\", "splitdown"],
   ["Layout", "Zoom pane", "zoom", "Ctrl+K Ctrl+M", "zoom"],

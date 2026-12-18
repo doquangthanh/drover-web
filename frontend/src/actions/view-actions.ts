@@ -31,5 +31,4 @@ export const viewActions = {
   machines: () => show("machines"),
   settings: () => show("settings"),
   server: () => show("server"),
-  runs: () => show("runs"),
 };

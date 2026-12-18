@@ -11,4 +11,3 @@ lazyView("inbox", () => import("./inbox-view"));
 lazyView("machines", () => import("./machines-view"));
 lazyView("settings", () => import("./settings-view"));
 lazyView("server", () => import("./server-view"));
-lazyView("runs", () => import("../orchestration/orch-view"));

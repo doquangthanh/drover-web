@@ -205,3 +205,19 @@ select.btn { appearance: none; background: var(--raised) url("data:image/svg+xml
 .rvtext { white-space: pre-wrap; padding: 4px 0 0; }
 .rvloose { padding: 6px 0 10px; }
 .rvloose .rvc { margin-left: 10px; }
+
+.machines-list { width: min(100%, 760px); padding: clamp(12px, 3vw, 28px); margin-inline: auto; }
+.machines-add { display: flex; margin: 0 0 12px auto; }
+.machine-entry { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 52px; padding: 9px 4px; border-bottom: 1px solid var(--border); }
+.machine-identity { min-width: 5em; overflow-wrap: anywhere; }
+.machine-identity small { display: block; color: var(--dim); }
+.machine-error { flex-basis: 100%; color: var(--error); overflow-wrap: anywhere; }
+.machine-form { overflow: auto; padding: 8px 20px 20px; }
+.machine-form fieldset { display: grid; gap: 14px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.machine-form .in { width: 100%; }
+.machine-form summary { cursor: pointer; color: var(--muted); }
+.machine-form details > .row, .machine-form .ck { margin-top: 12px; }
+.machine-form .row > .grow { min-width: 0; }
+.machine-form .box { max-height: 28vh; overflow: auto; overflow-wrap: anywhere; }
+
+.machine-form details:not([open]) > :not(summary) { display: none; }

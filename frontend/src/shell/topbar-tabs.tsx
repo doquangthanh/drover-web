@@ -1,5 +1,7 @@
+import { useAgentLabel } from "../core/agent-label";
 import { useTabGestures } from "./tab-gestures";
 import { orderedTabs, useTabOrder } from "../workspace/tab-order";
+import { closeContextMenu, useContextMenu } from "../core/context-menu-store";
 import { keysFor } from "../core/keys";
 import type { HTMLAttributes } from "react";
 import { activateExtra, activeExtra, closeExtra, type ExtraTab } from "../workspace/extra-tabs";
@@ -17,13 +19,14 @@ import { Icon } from "../ui/atoms/icon";
 import { KindIcon } from "../ui/atoms/kind-icon";
 import { StateMark } from "../ui/atoms/state-mark";
 import { tabStatePane } from "./shell-logic";
-import { PANELS, openBeside, useSidePanel, type PanelName } from "./side-panel-store";
+import { PANELS, openBeside, type PanelName } from "./side-panel-store";
 import { WindowControls } from "./window-controls";
 import type { IconName } from "../ui/atoms/icon";
 
 const PANEL_ICON: Record<PanelName, IconName> = { files: "folder", changes: "branch", browser: "globe" };
 
 const TopTab = memo(function TopTab({ tab, on, focused, marked, gestures }: { gestures: HTMLAttributes<HTMLDivElement>; tab: Tab; on: boolean; focused: Pane | undefined; marked: Pane | undefined }) {
+  const label = useAgentLabel(focused, tab.name);
   const key = `tab:${tab.id}`;
   const renaming = useRenaming((s) => s.key === key);
   return (
@@ -36,7 +39,7 @@ const TopTab = memo(function TopTab({ tab, on, focused, marked, gestures }: { ge
       onAuxClick={(e) => { if (e.button === 1) void allActions.closeTab(tab.id); }}
       onContextMenu={(e) => { e.preventDefault(); void allActions.renameTab(tab.id); }}>
       {focused ? <KindIcon kind={focused.kind} /> : null}
-      {renaming ? <InlineNameInput value={tab.name ?? ""} onCommit={(n) => allActions.setTabName(tab.id, n)} /> : tab.name}
+      {renaming ? <InlineNameInput value={label ?? ""} onCommit={(n) => allActions.setTabName(tab.id, n)} /> : label}
       {marked ? <StateMark pane={marked} /> : null}
       <button className="x" aria-label={`Close tab ${tab.name}`}
         onClick={(e) => { e.stopPropagation(); void allActions.closeTab(tab.id); }}><Icon name="close" /></button>
@@ -67,7 +70,22 @@ export function TopbarTabs() {
   const spaceId = useStore((s) => s.ui.spaceId);
   const tabId = useStore((s) => s.ui.tabId);
   const sidebar = useStore((s) => s.ui.sidebar);
-  const panel = useSidePanel((s) => s.panel);
+  const toolsButton = useRef<HTMLButtonElement>(null);
+  const toolsOpen = useContextMenu(s => !!s.menu && s.menu.anchor === toolsButton.current);
+  function toggleTools() {
+    const anchor = toolsButton.current;
+    if (!anchor || toolsOpen) return closeContextMenu();
+    const rect = anchor.getBoundingClientRect();
+    const items = PANELS.map(([id, label]) => ({
+      label, icon: PANEL_ICON[id],
+      hint: keysFor(id, id === "files" ? "Ctrl+Shift+E" : id === "changes" ? "Ctrl+Shift+G" : ""),
+      run: () => {
+        if (id === "files" || extra) allActions.show(id);
+        else openBeside(id, allActions.show);
+      },
+    }));
+    useContextMenu.setState({ menu: { anchor, x: rect.left, y: rect.bottom + 4, items } });
+  }
   const allTabs = useStore((s) => s.tabs);
   const panes = useStore((s) => s.panes);
   const paneById = useStore((s) => s.paneById);
@@ -115,11 +133,10 @@ export function TopbarTabs() {
       {/* As the native window: sidebar toggle, then Files / Changes (+ Browser, Design Mode) beside the agent. */}
       <button className="pb" aria-label={sidebar ? "Hide sidebar" : "Show sidebar"} title="Sidebar (Ctrl+B)"
         onClick={() => allActions.toggleSidebar()}><Icon name="sidebar" /></button>
-      {PANELS.map(([id, label]) => (
-        <button key={id} className={"pb wide" + (panel === id ? " on" : "")} aria-pressed={panel === id}
-          title={id === "browser" ? "Your app beside the agent, with Design Mode" : `${label} beside the agent`}
-          onClick={() => extra ? allActions.show(id) : openBeside(id, allActions.show)}><Icon name={PANEL_ICON[id]} />{label}</button>
-      ))}
+      <button ref={toolsButton} className="pb desk" aria-label="Workspace tools" title="Files, Changes and Browser"
+        aria-haspopup="menu" aria-expanded={toolsOpen} onClick={toggleTools}>
+        <Icon name="folder" /> Tools <span aria-hidden="true">▾</span>
+      </button>
       <button className="pb mobile-only" aria-label="Files" onClick={() => allActions.show("files")}><Icon name="folder" /></button>
       <button className="pb mobile-only" aria-label="All commands" onClick={() => allActions.palette()}><Icon name="more" /></button>
       <WindowControls />

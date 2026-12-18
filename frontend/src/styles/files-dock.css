@@ -39,3 +39,14 @@
 
 /* review: the hunk the keyboard (F7 / Shift+F7 / A) works on */
 .rvh.cur { box-shadow: inset 2px 0 0 var(--accent); }
+
+.files-workspace.vsplit { flex-direction: row; column-gap: 0; }
+.files-workspace.vsplit > .panel:first-child {
+  width: min(var(--files-tree-width, 320px), 45%) !important;
+  flex: none !important;
+}
+.files-workspace .files-divider::after { top: 8px; bottom: 8px; background: var(--border2); }
+.files-workspace .files-divider:is(:hover, :focus-visible, :active)::after { background: var(--accent); }
+.files-workspace > :is(.adock, .adock-tab) { margin-left: 8px; }
+
+.files-tree-reopen { align-self: flex-start; flex: none; margin-right: 4px; }

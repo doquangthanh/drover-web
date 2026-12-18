@@ -7,8 +7,6 @@ import { useStore } from "../core/store";
 import { Icon, type IconName } from "../ui/atoms/icon";
 import { useChats } from "../chat/chat-store";
 import { chatActions } from "../chat/chat-actions";
-import { totalNeedsYou } from "../orchestration/orch-logic";
-import type { OrchSnapshot } from "../orchestration/orch-types";
 import { HostPortal } from "./host-portal";
 
 /** Icon button of the left rail; the label is its tooltip. */
@@ -38,13 +36,6 @@ function ChatsRow() {
   return <NavRow view="chat" icon="chat" label="Chats" onClick={open} />;
 }
 
-function RunsRow() {
-  const snap = useStore((s) => s.raw.orch as OrchSnapshot | undefined);
-  const enabled = useStore((s) => (s.raw.orchestration as { enabled?: boolean } | undefined)?.enabled === true);
-  const panes = useStore((s) => s.panes);
-  return <NavRow view="runs" icon="runs" label="Runs" count={enabled ? totalNeedsYou(snap ?? null, panes) : 0} />;
-}
-
 export function Sidebar() {
   const visible = useStore((s) => s.ui.sidebar);
   useEffect(() => { document.getElementById("sidebar")?.classList.toggle("collapsed", !visible); }, [visible]);
@@ -54,7 +45,6 @@ export function Sidebar() {
         <nav className="rail" aria-label="Views">
           <InboxRow />
           <ChatsRow />
-          <RunsRow />
           <NavRow view="machines" icon="server" label="Machines" />
           <span className="grow" />
           <NavRow view="settings" icon="gear" label="Settings" />

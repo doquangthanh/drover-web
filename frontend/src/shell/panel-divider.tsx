@@ -2,40 +2,46 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { clampWidth, setPanelWidth } from "./side-panel-store";
 
 const SIDEBAR_KEY = "drover-sidebar-width";
-const widthVar = "--custom-sidebar-width";
 
-export function PanelDivider({ side }: { side: "left" | "right" }) {
-  const left = side === "left";
+
+export function PanelDivider({ side }: { side: "left" | "right" | "files" }) {
+  const files = side === "files";
+  const left = side !== "right";
+  const widthVar = files ? "--files-tree-width" : "--custom-sidebar-width";
+  const storageKey = files ? "drover-files-tree-width" : SIDEBAR_KEY;
+  const min = files ? 140 : 220;
+  const max = files ? 640 : 520;
   const handle = useRef<HTMLDivElement>(null);
   const drag = useRef<{ start: number; width: number } | null>(null);
   const [width, setWidth] = useState(0);
-  const box = () => (left ? handle.current?.parentElement : handle.current?.nextElementSibling) as HTMLElement | null;
+  const box = () => (files ? handle.current?.previousElementSibling : left ? handle.current?.parentElement : handle.current?.nextElementSibling) as HTMLElement | null;
 
   useLayoutEffect(() => {
     const el = box();
     if (!el) return;
     if (left) {
       try {
-        const saved = Number(localStorage.getItem(SIDEBAR_KEY));
-        if (saved >= 220 && saved <= 520) el.style.setProperty(widthVar, saved + "px");
+        const saved = Number(localStorage.getItem(storageKey));
+        if (saved >= min && saved <= max) el.style.setProperty(widthVar, saved + "px");
       } catch { /* storage disabled */ }
     }
     const observer = new ResizeObserver(() => setWidth(el.offsetWidth));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [left]);
+  }, [side]);
 
   function resize(value: number | null, save: boolean) {
     const el = box();
     if (!el) return;
     if (left) {
-      const w = value === null ? null : Math.round(Math.max(220, Math.min(520, window.innerWidth * .4, value)));
+      const limit = files ? (el.parentElement?.clientWidth ?? 0) * .45 : window.innerWidth * .4;
+      const w = value === null ? null : Math.round(Math.max(min, Math.min(max, limit, value)));
       if (w === null) el.style.removeProperty(widthVar);
       else el.style.setProperty(widthVar, w + "px");
       if (save) {
         try {
-          if (w === null) localStorage.removeItem(SIDEBAR_KEY);
-          else localStorage.setItem(SIDEBAR_KEY, String(w));
+          if (w === null) localStorage.removeItem(storageKey);
+          else localStorage.setItem(storageKey, String(w));
         } catch { /* storage disabled */ }
       }
     } else {
@@ -45,10 +51,10 @@ export function PanelDivider({ side }: { side: "left" | "right" }) {
     }
   }
 
-  return <div ref={handle} className={"sp-divider" + (left ? " sidebar-divider" : "")}
-    role="separator" tabIndex={0} aria-label={left ? "Resize sidebar" : "Resize the side panel"}
+  return <div ref={handle} className={"sp-divider" + (files ? " files-divider" : left ? " sidebar-divider" : "")}
+    role="separator" tabIndex={0} aria-label={files ? "Resize file tree" : left ? "Resize sidebar" : "Resize the side panel"}
     aria-orientation="vertical" aria-valuenow={width} aria-valuetext={width + " pixels"}
-    aria-valuemin={left ? 220 : 320} aria-valuemax={left ? 520 : window.innerWidth}
+    aria-valuemin={left ? min : 320} aria-valuemax={left ? max : window.innerWidth}
     title="Drag or use ← → to resize · Double-click to reset"
     onDoubleClick={() => resize(null, true)}
     onKeyDown={e => {

@@ -1,3 +1,4 @@
+import { recordAgentPrompt } from "../core/agent-label";
 // One xterm.js instance per pane, kept alive across React renders (the element is moved, not rebuilt).
 // Output path: conn output handler -> term.write. Input path: term.onData -> conn.input. No React state involved.
 import { FitAddon } from "@xterm/addon-fit";
@@ -60,7 +61,18 @@ export function getTerminal(paneId: string): TermEntry {
   };
   // xterm answers the shell's "who are you" query (Device Attributes) and ConPTY hands that answer to PowerShell as
   // typed text ("[?1;2c" on the prompt). The shell never needs it, so it is dropped.
-  term.onData((data) => { if (!/^\x1b\[[?>][\d;]*c$/.test(data)) conn.input(paneId, data); });
+  term.onData((data) => {
+    if (data === "\r") {
+      const buffer = term.buffer.active;
+      let row = buffer.baseY + buffer.cursorY;
+      while (row > 0 && buffer.getLine(row)?.isWrapped) row--;
+      let line = buffer.getLine(row)?.translateToString(true) ?? "";
+      for (let next = row + 1; buffer.getLine(next)?.isWrapped && line.length < 200; next++) {
+        line += buffer.getLine(next)?.translateToString(true);
+      }
+      recordAgentPrompt(paneId, line);
+    }
+    if (!/^\x1b\[[?>][\d;]*c$/.test(data)) conn.input(paneId, data); });
   // WebKit + ibus: committed words arrive as input events; a swallowed letter after Ctrl+K still runs its chord.
   const imeAllows = webkitIme
     ? guardWebKitIme(el, (data) => conn.input(paneId, data), {

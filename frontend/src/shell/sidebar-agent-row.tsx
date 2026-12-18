@@ -1,3 +1,4 @@
+import { useAgentLabel } from "../core/agent-label";
 import { Icon } from "../ui/atoms/icon";
 import { memo } from "react";
 import type { Pane } from "../core/protocol-types";
@@ -26,6 +27,7 @@ function RowTool({ label, onRun, children }: { label: string; onRun: () => void;
 /** One agent row; re-renders only when its pane object or focus flag changes.
  *  Click focus · double-click or F2 rename · Delete, middle-click or × close · right-click menu. */
 export const SidebarAgentRow = memo(function SidebarAgentRow({ pane, on }: { pane: Pane; on: boolean }) {
+  const label = useAgentLabel(pane);
   const key = `pane:${pane.id}`;
   const renaming = useRenaming((s) => s.key === key);
   return (
@@ -45,8 +47,8 @@ export const SidebarAgentRow = memo(function SidebarAgentRow({ pane, on }: { pan
         { label: "Close agent", hint: "Del", danger: true, run: () => close(pane.id) },
       ])}>
       <KindIcon kind={pane.kind} />
-      {renaming ? <InlineNameInput value={pane.name ?? ""} onCommit={(n) => allActions.setPaneName(pane.id, n)} />
-        : <span className="nm grow trunc">{pane.name}{pane.summary ? <span className="sum"> · {pane.summary}</span> : null}</span>}
+      {renaming ? <InlineNameInput value={label ?? ""} onCommit={(n) => allActions.setPaneName(pane.id, n)} />
+        : <span className="nm grow trunc">{label}{pane.summary && pane.summary !== label ? <span className="sum"> · {pane.summary}</span> : null}</span>}
       {pane.unread ? <span className="dot unread" title="unread" /> : null}
       <span className="t">{ago((pane.since || pane.created_at) as number)}</span>
       <CheckMark pane={pane} />

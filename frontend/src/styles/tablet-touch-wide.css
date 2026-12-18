@@ -98,3 +98,23 @@
     -webkit-mask: var(--down-arrow) center / contain no-repeat; mask: var(--down-arrow) center / contain no-repeat; }
   :root { --down-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12l7 7 7-7'/%3E%3C/svg%3E"); }
 }
+
+/* Panels also get narrow when a sidebar is expanded on a wide screen. */
+#main { container: main-area / inline-size; min-height: 0; }
+.altview, .panel, .panel > .ph, .vsplit, .bw-pick-head { min-width: 0; }
+.vbar > .title, .vbar > .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vbar > .meta { min-width: 0; }
+.grid2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.kv > *, .msg > *, .grid2 > * { min-width: 0; overflow-wrap: anywhere; }
+.ctxmenu { max-width: calc(100vw - 8px); max-height: calc(100dvh - 8px); overflow: auto; }
+.modal input, .modal textarea, .view select { max-width: 100%; }
+.bw-err, .bw-pick-head code { overflow-wrap: anywhere; }
+.bw-pick { max-height: 55%; overflow: auto; }
+@container main-area (max-width: 780px) {
+  .vbar > .meta.desk { display: none; }
+  .files-workspace .adock { width: min(28%, 240px) !important; }
+  .files-workspace > .panel:first-child { max-width: 34%; }
+  .panel .ph { min-height: 34px; height: auto; flex-wrap: wrap; }
+  .panel .ph .trunc { min-width: 0; }
+  .ssplit .tprev { max-width: 100%; }
+}

@@ -74,7 +74,7 @@ function BrowserBody({ space, uiKey, worktree, standalone }: { standalone?: bool
     const onMessage = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow || !e.data || typeof e.data.drover !== "string") return;
       const cur = getBrowserUi(uiKey);
-      if (!cur.proxy) return;
+      if (!cur.proxy || e.origin !== new URL(proxySrc(location, cur.proxy, "/")).origin) return;
       if (e.data.drover === "location") {
         const path = pathFromHref(String(e.data.href ?? ""), cur.proxy.port);
         if (path !== null) patch({ path, address: displayUrl(cur.proxy.target_port, path), ready: true });

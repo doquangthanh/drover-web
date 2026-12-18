@@ -9,7 +9,7 @@ name = "drover"
 path = "src/main.rs"
 
 [dependencies]
-drover-daemon = { git = "https://github.com/doquangthanh/drover-core", tag = "v0.2.29" }
+drover-daemon = { git = "https://github.com/doquangthanh/drover-core", tag = "v0.3.0" }
 serde_json = "1.0.154"
 tokio = { version = "1.54.1", features = ["rt"] }
 

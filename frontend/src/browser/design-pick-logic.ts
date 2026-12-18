@@ -3,7 +3,7 @@
 export interface PickSource { file: string | null; line: number | null; column: number | null; components: string[] }
 export interface PickPayload {
   url: string; title: string; tag: string; name: string; selector: string; text: string; html: string;
-  parent: string | null; children: string[]; rect: { x: number; y: number; width: number; height: number };
+  lookup?: string[]; parent: string | null; children: string[]; rect: { x: number; y: number; width: number; height: number };
   styles: Record<string, string>; source: PickSource;
 }
 
@@ -27,6 +27,7 @@ export function readPick(data: unknown): PickPayload | null {
   const src = d.source && typeof d.source === "object" ? d.source : {};
   const r = d.rect && typeof d.rect === "object" ? d.rect : {};
   return {
+    lookup: Array.isArray(d.lookup) ? d.lookup.slice(0, 5).map((v: unknown) => str(v, 200)).filter(Boolean) : [],
     url: str(d.url, 2000), title: str(d.title, 200), tag, name: str(d.name, 200) || tag, selector,
     text: str(d.text, LIMITS.short), html: str(d.html, LIMITS.html), parent: str(d.parent, 200) || null,
     children: Array.isArray(d.children) ? d.children.slice(0, 8).map((c: unknown) => str(c, 120)).filter(Boolean) : [],
@@ -68,6 +69,7 @@ export function formatPick(p: PickPayload, where: string, note = "", extras: Pic
   include: PickInclude = INCLUDE_ALL): string {
   const lines = [`[Design Mode] <${p.name}> on ${where}`, `selector: ${p.selector}`];
   const src = sourceLine(p.source);
+  if (p.lookup?.length) lines.push("Search in code: " + p.lookup.join(" · "));
   if (src) lines.push(`source: ${src}`);
   if (p.source.components.length) lines.push(`components: ${[...p.source.components].reverse().join(" > ")}`);
   lines.push(`box: ${p.rect.width}×${p.rect.height} at (${p.rect.x}, ${p.rect.y})`);

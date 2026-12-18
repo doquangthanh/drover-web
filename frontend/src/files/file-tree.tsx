@@ -10,10 +10,11 @@ import { patchFileUi, type FileUi } from "./files-store";
 interface Props {
   space: Space; ui: FileUi; dirs: Record<string, Entry[]>; status: Record<string, string>; isRepo: boolean;
   onPickFile: (path: string) => void; onToggleDir: (path: string) => void; onRevealDir: (path: string) => void;
+  onCollapse?: () => void;
   onNewFile: () => void; onReload: () => void;
 }
 
-export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggleDir, onRevealDir, onNewFile, onReload }: Props) {
+export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggleDir, onRevealDir, onNewFile, onReload, onCollapse }: Props) {
   const dirty = useSyncExternalStore(subscribeDocs, dirtySignature);
   const open = useMemo(() => new Set(ui.open), [ui.open]);
   const changed = useMemo(() => Object.entries(status).sort(([a], [b]) => a.localeCompare(b)), [status]);
@@ -37,6 +38,8 @@ export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggle
   return (
     <div className="panel" style={{ width: "320px", flex: "none" }}>
       <div className="ph">
+        {onCollapse && <button className="ibtn" title="Hide file tree" aria-label="Hide file tree" aria-expanded={true}
+          onClick={onCollapse}><Icon name="sidebar" /></button>}
         <b className="trunc">{space.name}</b><span className="grow" />
         {seg("All", false)}{seg(`Changed${changed.length ? ` ${changed.length}` : ""}`, true)}
         <button className="btn" title="New file" onClick={onNewFile}><Icon name="plus" /></button>

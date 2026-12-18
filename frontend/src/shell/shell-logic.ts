@@ -58,7 +58,7 @@ export const machineDot = (status: string | undefined): "ok" | "bad" | "blocked"
 
 /** Top bar titles of the full-page views: [title, hint]. `null` title means "current space name". */
 export const VIEW_TITLES: Record<string, [string | null, string?]> = {
-  inbox: ["Inbox"], machines: ["Machines", "reached over SSH · daemons never listen on the network"],
+  inbox: ["Inbox"], machines: ["Machines"],
   settings: ["Settings"], server: ["drover-server"],
-  files: ["Files"], browser: ["Browser", "a dev server of this machine · Design Mode sends an element to an agent"], changes: [null, "worktrees"], chat: ["Chat"], runs: ["Runs", "experimental · a goal split into tasks for worker agents"],
+  files: ["Files"], browser: ["Browser", "a dev server of this machine · Design Mode sends an element to an agent"], changes: [null, "worktrees"], chat: ["Chat"],
 };

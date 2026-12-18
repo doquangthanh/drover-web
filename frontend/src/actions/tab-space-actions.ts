@@ -1,3 +1,4 @@
+import { lockAgentLabel } from "../core/agent-label";
 import { moveTab, orderedTabs, useTabOrder } from "../workspace/tab-order";
 import { activateExtra, activeExtra, closeExtra } from "../workspace/extra-tabs";
 import { useStore } from "../core/store";
@@ -92,12 +93,18 @@ async function closeTab(tabId: string): Promise<void> {
   rpcQuiet("tab.close", { tab: tabId });
 }
 
+async function saveName(id: string, name: string) {
+  const target = pane(tab(id)?.focused);
+  const result = await rpc("tab.rename", { tab: id, name }).then(() => true, () => false);
+  if (result) lockAgentLabel(target, name);
+}
+
 async function renameTab(tabId: string): Promise<void> {
   const t = tab(tabId);
   if (!t) return;
   if (renameInPlace(`tab:${t.id}`, "#topbar")) return;
   const name = await promptText("Rename tab", t.name);
-  if (name) rpcQuiet("tab.rename", { tab: tabId, name });
+  if (name) await saveName(tabId, name);
 }
 
 function currentTabs() {
@@ -127,7 +134,7 @@ function switchSpace(): void {
 
 export const tabSpaceActions = {
   setSpaceName: (spaceId: string, name: string) => { const s = space(spaceId); if (s) rpcQuiet("space.rename", withMachine({ space: s.id, name }, s)); },
-  setTabName: (tabId: string, name: string) => { rpcQuiet("tab.rename", { tab: tabId, name }); },
+  setTabName: saveName,
   selectSpace, selectTab, newSpace, newTab, startCommand, closeSpace, closeTab, renameTab, renameSpace, switchSpace,
   moveTabLeft: () => shiftTab(-1),
   moveTabRight: () => shiftTab(1),
