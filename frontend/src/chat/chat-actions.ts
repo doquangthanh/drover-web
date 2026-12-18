@@ -5,6 +5,7 @@ import { confirmBox, promptText } from "../overlays/modal-dialogs";
 import { conn } from "../core/connection";
 import { rpc, rpcQuiet, setUi, ui } from "../actions/action-helpers";
 import { renameInPlace } from "../core/inline-rename-store";
+import { isDefaultChatName, promptTopic } from "../core/prompt-topic";
 import type { ChatImage, ChatItem, ChatOptions, PermissionMode } from "./chat-types";
 import { useChats } from "./chat-store";
 
@@ -37,11 +38,19 @@ function openChat(chatId: string, owner?: string | null): void {
   setUi({ view: "chat", chatId, mobilePane: null });
 }
 
+/** A chat still named after its folder takes its name from the first message that says what it is about (like the
+ *  terminal agents). A name the user gave is never touched. Saved by the daemon, so every device sees it. */
+function nameFromPrompt(chatId: string, text: string, current?: { name: string; cwd: string }): void {
+  const chat = current ?? useChats.getState().chats.find((c) => c.id === chatId);
+  const topic = chat && isDefaultChatName(chat.name, chat.cwd) ? promptTopic(text) : null;
+  if (topic) rpcQuiet("chat.rename", { chat: chatId, name: topic });
+}
+
 async function newChat(o: { cwd: string; name?: string; spaceId?: string | null; prompt?: string; mode?: PermissionMode }): Promise<void> {
-  const chat = await rpc<{ id: string }>("chat.create", { cwd: o.cwd, name: o.name || undefined, space: o.spaceId || undefined, permission_mode: o.mode });
+  const chat = await rpc<{ id: string; name: string; cwd: string }>("chat.create", { cwd: o.cwd, name: o.name || undefined, space: o.spaceId || undefined, permission_mode: o.mode });
   openChat(chat.id, o.spaceId);
   const text = o.prompt?.trim();
-  if (text) await rpcQuiet("chat.send", { chat: chat.id, text });
+  if (text) { await rpcQuiet("chat.send", { chat: chat.id, text }); nameFromPrompt(chat.id, text, chat); }
 }
 
 async function renameChat(chatId: string): Promise<void> {
@@ -65,7 +74,10 @@ export const chatActions = {
   renameChat,
   removeChat,
   setChatName: (chatId: string, name: string) => { rpcQuiet("chat.rename", { chat: chatId, name }); },
-  sendChat: (chatId: string, text: string, images: ChatImage[]) => rpc("chat.send", { chat: chatId, text, images }),
+  sendChat: async (chatId: string, text: string, images: ChatImage[]) => {
+    await rpc("chat.send", { chat: chatId, text, images });
+    nameFromPrompt(chatId, text);
+  },
   stopChat: (chatId: string) => { rpcQuiet("chat.interrupt", { chat: chatId }); },
   answerPermission: (chatId: string, request: string, allow: boolean, always = false) => { rpcQuiet("chat.answer", { chat: chatId, request, allow, always }); },
   setChatModel: (chatId: string, model: string) => { rpcQuiet("chat.set_model", { chat: chatId, model }); },

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Pane } from "./protocol-types";
+import { promptTopic } from "./prompt-topic";
 import { useStore } from "./store";
 
 interface Label { topic?: string; manual?: string }
@@ -18,10 +19,9 @@ export function recordAgentPrompt(paneId: string, line: string) {
   if (!p || !p.kind || p.kind === "shell" || !generic.test(p.name ?? "") || labels.getState().entries[keyOf(p)]?.manual) return;
   const match = line.trim().match(/^[❯›>»]\s+(.+)/u);
   if (!match) return;
-  const text = match[1].trim().replace(/^(?:please|hãy|vui lòng)\s+/i, "");
-  if (text.length < 5 || /^[\/!@]/.test(text) || /^(?:yes|continue|ok|tiếp đi|tiếp tục|keep going|đồng ý)[.! ]*$/i.test(text)) return;
-  const words = text.split(/\s+/).slice(0, 10).join(" ");
-  update(p, { topic: Array.from(words).slice(0, 58).join("") });
+  const topic = promptTopic(match[1]);
+  if (!topic) return;
+  update(p, { topic });
 }
 
 export function lockAgentLabel(pane: Pane | undefined, name: string) {
