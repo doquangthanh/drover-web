@@ -24,7 +24,7 @@
   /* --- home: spaces + agents (PhoneAgents) --- */
   .brand { height: 48px; padding: 0 10px 0 14px; }
   .brand .logo { width: 24px; height: 24px; }
-  .brand .name { font-size: 15px; }
+  .brand .name { font-size: 18px; }
   .brand .ibtn { width: 44px; height: 44px; }
   .brand .ibtn .i { width: 18px; height: 18px; }
   .brand .ibtn[aria-label="Hide sidebar"], .sfoot, .mach .ibtn, .srow .sclose { display: none !important; }
@@ -53,7 +53,7 @@
     background: var(--chrome); border-top: 1px solid var(--border); }
   body[data-m="pane"] #bottomnav { display: none !important; }
   .mt { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    border: 0; background: none; color: var(--muted); font: 500 10.5px var(--ui); min-width: 0; }
+    border: 0; background: none; color: var(--muted); font: 550 10.5px var(--ui); min-width: 0; }
   .mt.on { color: var(--accent); }
   .mt-ic { position: relative; display: inline-flex; }
   .mt-ic .i { width: 22px; height: 22px; }
@@ -76,9 +76,16 @@
   /* --- terminal screen (PhonePane): header = back, name + place + tab dots, Files, More --- */
   body[data-m="pane"] .tabs { height: auto; min-height: 60px; padding: 6px 8px 8px; gap: 0; overflow: visible;
     align-items: flex-end; background: var(--pane); border-bottom: 0; }
+  body[data-m="pane"] .tabs-strip { display: contents; }
+  body[data-m="view"] .tabs-strip { flex: 1; }
+  body[data-m="view"] .tabs-strip ~ .grow,
+  body[data-m="view"] .tabs-strip ~ .pb:not(.add-menu):not([aria-label="All commands"]) { display: none !important; }
+  body[data-m="view"] .tabs-strip .tab { max-width: 175px; }
+  body[data-m="view"] .tabs-strip .tab .x { flex: none; }
+  body[data-m="pane"] .tabs-strip > .tab,
   body[data-m="pane"] .tabs > .tab, body[data-m="pane"] .tabs > .grow,
   body[data-m="pane"] .tabs > .pb[aria-label="New agent"], body[data-m="pane"] .tabs > .pb[aria-label="Show sidebar"] { display: none; }
-  body[data-m="pane"] .tabs > .pb { width: 44px; height: 44px; color: var(--muted); }
+  body[data-m="pane"] .tabs > .pb, body[data-m="pane"] .tabs-strip > .pb { width: 44px; height: 44px; color: var(--muted); }
   body[data-m="pane"] .tabs > .pb .i { width: 20px; height: 20px; }
   body[data-m="pane"] .tabs > .mobile-back { order: 0; color: var(--accent); }
   body[data-m="pane"] .tabs > .mobile-back .i { width: 22px; height: 22px; }
@@ -106,7 +113,7 @@
   .kb-keys { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     border-top: 1px solid var(--border); }
   .kb-keys button { min-width: 44px; height: 40px; padding: 0 10px; border-radius: 9px; border: 0; background: var(--raised);
-    color: var(--fg); font: 500 14px var(--ui); flex: none; }
+    color: var(--fg); font: 550 14px var(--ui); flex: none; }
   .kb-keys button:first-child { background: var(--accent); color: var(--on-accent); font-weight: 600; }
   .kb-compose { display: flex; gap: 8px; align-items: center; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
   .keybar .compose { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid var(--border2);

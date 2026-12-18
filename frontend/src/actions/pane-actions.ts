@@ -1,3 +1,4 @@
+import { lockAgentLabel } from "../core/agent-label";
 // Pane-level actions: focus, split, close, rename, zoom, find, restart, cycling, session resume/discard.
 import { conn } from "../core/connection";
 import { confirmBox, promptText } from "../overlays/modal-dialogs";
@@ -51,12 +52,18 @@ async function closePane(opts?: PaneOpts): Promise<void> {
   rpc("pane.close", { pane: p.id }).then(() => setUi({ focusedPane: null })).catch(() => {});
 }
 
+async function saveName(id: string, name: string) {
+  const target = pane(id);
+  const result = await rpc("pane.rename", { pane: id, name }).then(() => true, () => false);
+  if (result) lockAgentLabel(target, name);
+}
+
 async function rename(opts?: PaneOpts): Promise<void> {
   const p = pane(focusedId(opts));
   if (!p) return;
   if (renameInPlace(`pane:${p.id}`, "#sidebar")) return; // the sidebar row turns into a text field
   const name = await promptText("Rename agent", p.name);
-  if (name) rpcQuiet("pane.rename", { pane: p.id, name });
+  if (name) await saveName(p.id, name);
 }
 
 function zoom(opts?: PaneOpts): void {
@@ -89,7 +96,7 @@ function discard(ids?: string[]): void {
 }
 
 export const paneActions = {
-  setPaneName: (id: string, name: string) => { rpcQuiet("pane.rename", { pane: id, name }); },
+  setPaneName: saveName,
   focusPane, mobileBack, sendRaw, closePane, rename, zoom, find, restart, resume, discard,
   splitRight: (opts?: PaneOpts) => split("row", opts),
   splitDown: (opts?: PaneOpts) => split("col", opts),

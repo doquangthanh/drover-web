@@ -10,9 +10,10 @@ export function MobilePaneHead() {
   const tabId = useStore((s) => s.ui.tabId);
   const allTabs = useStore((s) => s.tabs);
   const spaceName = useStore((s) => (pane?.space_id ? s.spaceById.get(pane.space_id)?.name : "") || "");
+  const extra = useStore(s => s.ui.extraTabs).filter(t => t.spaceId === spaceId);
   if (!pane) return null;
   const where = pane.machine && pane.machine !== "local" ? pane.machine : "This computer";
-  const tabs = allTabs.filter((t) => t.space_id === spaceId);
+  const tabs = [...allTabs.filter((t) => t.space_id === spaceId), ...extra.map(t => ({ id: t.id, name: t.label }))];
   return (
     <div className="m-phead">
       <div className="m-pt trunc">{pane.name}</div>

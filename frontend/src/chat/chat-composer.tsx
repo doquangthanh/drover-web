@@ -1,4 +1,8 @@
-// The message box of a chat: type, paste / drop / pick pictures, Enter sends, Stop interrupts the agent.
+import { ArrowUp, ImagePlus, Square, X } from "lucide-react";
+import { ModelPicker } from "./chat-model-picker";
+// The message box of a chat, VS Code Claude style: a rounded box with the text on top and a toolbar inside it (mode,
+// model, attach, send/stop). Enter sends, Shift+Enter a new line, Esc stops the agent, Shift+Tab cycles the mode;
+// paste / drop / pick pictures.
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } from "react";
 import { errorToast } from "../core/toast-store";
 import { chatActions, loadOptions, searchFiles } from "./chat-actions";
@@ -6,13 +10,15 @@ import { MAX_IMAGE_BYTES, fileToBase64, imageType, imagesFrom } from "./chat-ima
 import { ChatSuggest, type Suggestion } from "./chat-suggest";
 import { activeToken, applySuggestion, filterCommands, stepIndex } from "./chat-suggest-logic";
 import { useChats } from "./chat-store";
-import type { Chat, ChatImage } from "./chat-types";
+import { nextMode } from "./chat-logic";
+import { MODE_LABELS, type Chat, type ChatImage, type PermissionMode } from "./chat-types";
 
 interface Picture extends ChatImage { id: number; name: string; preview: string }
 let nextId = 1;
 const MAX_PICTURES = 8;
 
-export function ChatComposer({ chat }: { chat: Chat }) {
+
+export function ChatComposer({ chat, empty }: { chat: Chat; empty: boolean }) {
   const [text, setText] = useState("");
   const [pictures, setPictures] = useState<Picture[]>([]);
   const [over, setOver] = useState(false);
@@ -91,6 +97,7 @@ export function ChatComposer({ chat }: { chat: Chat }) {
       if ((e.key === "Enter" || e.key === "Tab") && items.length) { e.preventDefault(); pick(index); return; }
       if (e.key === "Escape") { e.preventDefault(); setDismissed(tokenKey); return; }
     }
+    if (e.key === "Tab" && e.shiftKey) { e.preventDefault(); chatActions.setChatMode(chat.id, nextMode(chat.permission_mode)); return; }
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); }
     else if (e.key === "Escape" && !idle) { e.preventDefault(); chatActions.stopChat(chat.id); }
   };
@@ -110,7 +117,7 @@ export function ChatComposer({ chat }: { chat: Chat }) {
             {pictures.map((p) => (
               <div key={p.id} className="cp-thumb" title={p.name}>
                 <img src={p.preview} alt={p.name} />
-                <button aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}>×</button>
+                <button aria-label={`Remove ${p.name}`} onClick={() => remove(p.id)}><X size={13} /></button>
               </div>
             ))}
           </div>
@@ -118,21 +125,25 @@ export function ChatComposer({ chat }: { chat: Chat }) {
         {token ? <ChatSuggest title={token.kind === "file" ? "Files in this project" : "Commands"} items={items} index={index} onPick={pick}
           empty={token.kind === "command" && !commands ? "Loading commands…" : undefined} /> : null}
         <textarea ref={box} rows={1} value={text} spellCheck={false} aria-label={`Message ${chat.name}`}
-          placeholder={idle ? "Message Claude… (@ for files, / for commands, Ctrl+V pastes a picture)" : "Claude is working… Esc stops it"}
+          placeholder={idle ? (empty ? "Ask Claude to explain, fix or build something" : "Reply to Claude…") : "Esc to interrupt"}
           onChange={(e) => { setText(e.target.value); setCaret(e.target.selectionStart); }} onKeyDown={onKey} onPaste={onPaste}
           onKeyUp={(e) => setCaret(e.currentTarget.selectionStart)} onClick={(e) => setCaret(e.currentTarget.selectionStart)} />
-        <div className="cp-bar-row">
-          <button className="cp-tool" aria-label="Attach a picture" title="Attach a picture" onClick={() => picker.current?.click()}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 8" /></svg>
-          </button>
+        <div className="cp-bar">
+          <label className={"chat-choice chat-permission mode-" + chat.permission_mode} title="Permission mode (Shift+Tab cycles)">
+            <span className="trunc">{MODE_LABELS[chat.permission_mode]}</span>
+            <select aria-label="Permission mode" value={chat.permission_mode}
+              onChange={e => chatActions.setChatMode(chat.id, e.target.value as PermissionMode)}>
+              {Object.entries(MODE_LABELS).map(([mode, label]) => <option key={mode} value={mode}>{label}</option>)}
+            </select>
+          </label>
+          <ModelPicker chat={chat} />
+          <span className="grow" />
+          <button className="cp-icon" aria-label="Attach a picture" title="Attach a picture" onClick={() => picker.current?.click()}><ImagePlus size={16} /></button>
           <input ref={picker} type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden
             onChange={(e) => { void add(imagesFrom(e.target.files)); e.target.value = ""; }} />
-          <span className="grow" />
-          {idle ? (
-            <button className="cp-send" aria-label="Send" disabled={!canSend} onClick={() => void send()}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </button>
-          ) : <button className="cp-send stop" aria-label="Stop" title="Stop (Esc)" onClick={() => chatActions.stopChat(chat.id)}>■</button>}
+          {idle
+            ? <button className="cp-send" aria-label="Send" title="Send (Enter)" disabled={!canSend} onClick={() => void send()}><ArrowUp size={16} /></button>
+            : <button className="cp-send stop" aria-label="Stop" title="Stop (Esc)" onClick={() => chatActions.stopChat(chat.id)}><Square size={12} fill="currentColor" /></button>}
         </div>
       </div>
     </div>

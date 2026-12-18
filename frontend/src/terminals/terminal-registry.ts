@@ -1,3 +1,4 @@
+import { recordAgentPrompt } from "../core/agent-label";
 // One xterm.js instance per pane, kept alive across React renders (the element is moved, not rebuilt).
 // Output path: conn output handler -> term.write. Input path: term.onData -> conn.input. No React state involved.
 import { FitAddon } from "@xterm/addon-fit";
@@ -10,7 +11,7 @@ import { useStore } from "../core/store";
 import { openPathFromTerminal } from "../files/open-from-terminal";
 import { findPathRefs } from "../files/path-refs";
 import { onThemeChange, termOptions, termTheme } from "../core/theme";
-import { onTerminalFontChange, terminalFontFamily, terminalFontSize } from "../core/terminal-font";
+import { defaultTerminalFont, onTerminalFontChange, terminalFontFamily, terminalFontSize } from "../core/terminal-font";
 import { applyTerminalFont, scheduleFit } from "./terminal-fit";
 import type { TermEntry } from "./terminal-entry";
 import { guardWebKitIme, webkitIme } from "./webkit-ime-guard";
@@ -33,7 +34,7 @@ export function getTerminal(paneId: string): TermEntry {
   const el = document.createElement("div");
   el.className = "term";
   const term = new Terminal({
-    fontFamily: terminalFontFamily(), fontSize: terminalFontSize(), lineHeight: 1.15,
+    fontFamily: terminalFontFamily(), fontSize: terminalFontSize(), fontWeight: defaultTerminalFont.fontWeight, lineHeight: defaultTerminalFont.lineHeight,
     ...termOptions(), scrollback: 5000, allowProposedApi: true, macOptionIsMeta: true,
     linkHandler: { activate: openLink }, // OSC 8 hyperlinks (Claude Code prints these)
   });
@@ -60,7 +61,18 @@ export function getTerminal(paneId: string): TermEntry {
   };
   // xterm answers the shell's "who are you" query (Device Attributes) and ConPTY hands that answer to PowerShell as
   // typed text ("[?1;2c" on the prompt). The shell never needs it, so it is dropped.
-  term.onData((data) => { if (!/^\x1b\[[?>][\d;]*c$/.test(data)) conn.input(paneId, data); });
+  term.onData((data) => {
+    if (data === "\r") {
+      const buffer = term.buffer.active;
+      let row = buffer.baseY + buffer.cursorY;
+      while (row > 0 && buffer.getLine(row)?.isWrapped) row--;
+      let line = buffer.getLine(row)?.translateToString(true) ?? "";
+      for (let next = row + 1; buffer.getLine(next)?.isWrapped && line.length < 200; next++) {
+        line += buffer.getLine(next)?.translateToString(true);
+      }
+      recordAgentPrompt(paneId, line);
+    }
+    if (!/^\x1b\[[?>][\d;]*c$/.test(data)) conn.input(paneId, data); });
   // WebKit + ibus: committed words arrive as input events; a swallowed letter after Ctrl+K still runs its chord.
   const imeAllows = webkitIme
     ? guardWebKitIme(el, (data) => conn.input(paneId, data), {
@@ -142,6 +154,15 @@ export function findInPane(paneId: string, query: string, fromEnd = true, step =
   entry.term.select(x, y, query.length);
   entry.term.scrollToLine(Math.max(0, y - Math.floor(entry.term.rows / 2)));
   return { index: entry.findIndex + 1, total: hits.length };
+}
+
+/** The last `n` lines of a pane's buffer as text (empty when the pane has no terminal yet; never creates one). */
+export function recentLines(paneId: string, n = 300): string[] {
+  const buf = terms.get(paneId)?.term.buffer.active;
+  if (!buf) return [];
+  const out: string[] = [];
+  for (let y = Math.max(0, buf.length - n); y < buf.length; y++) out.push(buf.getLine(y)?.translateToString(true) ?? "");
+  return out;
 }
 
 export function scrollbackDepth(paneId: string): string {

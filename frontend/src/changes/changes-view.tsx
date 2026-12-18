@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Changes: worktrees of the current space's repo, files changed vs base, diff, commit / push / PR.
 import { useEffect } from "react";
 import { useStore } from "../core/store";
@@ -18,7 +19,7 @@ function ChangesBody({ space }: { space: Space }) {
 
   useEffect(() => {
     if (!info?.is_repo) return;
-    setTopExtra("changes", { right: <button className="btn" style={{ marginLeft: 6 }} onClick={actions.newWorktree}>+ New task worktree</button> });
+    setTopExtra("changes", { right: <button className="btn" style={{ marginLeft: 6 }} onClick={actions.newWorktree}><Icon name="plus" />New task worktree</button> });
     return () => clearTopExtra("changes");
   }, [info?.is_repo, actions.newWorktree]);
 

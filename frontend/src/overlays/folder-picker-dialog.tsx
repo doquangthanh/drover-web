@@ -89,9 +89,9 @@ function FolderPicker({ machine: initialMachine, start, onDone }: { machine: str
           {listing ? <Places listing={listing} machine={machine} onLoad={load} onPick={pick} /> : <div className="fp-pl" />}
           <div className="fp-main">
             <div className="fp-bar">
-              <button className="btn" aria-label="Up one level" style={{ padding: "0 8px" }} onClick={() => listing?.parent && load(listing.parent)}>↑</button>
+              <button className="btn" aria-label="Up one level" style={{ padding: "0 8px" }} onClick={() => listing?.parent && load(listing.parent)}><Icon name="up" /></button>
               <span className="crumb mono trunc grow">{dir}<b>{leaf}</b></span>
-              <button className="btn" onClick={newFolder}>+ New folder</button>
+              <button className="btn" onClick={newFolder}><Icon name="plus" />New folder</button>
             </div>
             <div className="list" style={{ flex: 1, padding: "6px 8px" }}>
               {listing && filterEntries(listing.entries, filter).map((e) => (

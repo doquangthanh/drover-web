@@ -1,6 +1,7 @@
 // Themes: the list and every colour come from drover-core/design/tokens.json (generated: theme-data.generated.ts and
 // styles/themes.generated.css); this picks one and recolours the terminals.
-// Order of precedence: this device's choice (localStorage) > `theme` in settings.toml > dark.
+// Order of precedence: this device's choice (localStorage) > `theme` in settings.toml > auto (warm light / warm dark,
+// following the system).
 import type { ITerminalOptions, ITheme } from "@xterm/xterm";
 import { TERM_THEMES, THEME_DEFS } from "./theme-data.generated";
 
@@ -12,21 +13,25 @@ const TERM: Record<string, ITheme> = TERM_THEMES;
 
 const KEY = "drover-theme";
 const listeners = new Set<() => void>();
-let serverTheme = "dark";
-let current = "dark";
+let serverTheme = "auto";
+let current = "warm-dark";
 
 function stored(): string | null {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
 
+const systemLight = () => typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: light)").matches;
+
 function resolve(name: string): string {
-  if (name === "auto") return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  return TERM[name] ? name : "dark";
+  if (TERM[name]) return name;
+  return systemLight() ? "warm-light" : "warm-dark"; // "auto", or a theme this version does not know
 }
+
+const isDark = (id: string) => THEME_DEFS.find((t) => t.id === id)?.scheme !== "light";
 
 /** Desktop app: tell the native window to match (the bridge may not be injected yet at first load; shown-event covers that). */
 function syncTitleBar(): void {
-  try { (window as any).pywebview?.api?.set_dark_title?.(current !== "light"); } catch { /* browser: no native title bar */ }
+  try { (window as any).pywebview?.api?.set_dark_title?.(isDark(current)); } catch { /* browser: no native title bar */ }
 }
 
 function apply(): void {

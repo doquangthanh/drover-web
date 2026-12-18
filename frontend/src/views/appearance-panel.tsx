@@ -62,7 +62,7 @@ export function AppearancePanel() {
       </div>
       <label className="ck" style={{ margin: "10px 0 0" }}>
         <input type="checkbox" checked={theme === "auto"} onChange={(e) => setTheme(e.target.checked ? "auto" : "dark")} />
-        Auto: follow the system (light or dark)
+        Auto: follow the system (warm light or warm dark)
       </label>
       <div className="alab" style={{ marginTop: 22 }}>FILE ICONS</div>
       <div className="agrid">{ICON_SETS.map((s) => <IconCard key={s[0]} set={s} on={iconSet === s[0]} />)}</div>

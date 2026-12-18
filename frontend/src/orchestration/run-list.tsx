@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Left column of the Runs view: every run with its roll-up state.
 import type { Pane } from "../core/protocol-types";
 import { runState, sortRuns } from "./orch-logic";
@@ -11,7 +12,7 @@ export function RunList({ snap, panes, selected, onSelect, onNew }: Props) {
   const runs = sortRuns(snap.runs, stateOf);
   return (
     <section className="or-list" aria-label="Runs">
-      <button className="btn" onClick={onNew}>+ New run</button>
+      <button className="btn" onClick={onNew}><Icon name="plus" />New run</button>
       {runs.length === 0 ? <div className="meta or-empty">No runs yet. A run is one goal that a coordinator agent splits into tasks for worker agents.</div> : null}
       {runs.map((r) => {
         const st = stateOf(r);

@@ -1,4 +1,4 @@
-// Your own shortcuts for the web UI: a `[web_keys]` table in keys.toml (Settings → Keyboard), like `[desktop_keys]` in the app.
+// Your own shortcuts for the web UI: a `[web_keys]` table in keys.toml (Settings → Keyboard).
 //
 //   [web_keys]
 //   search = "ctrl+e"                  # jump to a terminal (its default Ctrl+P stops working)

@@ -2,15 +2,14 @@
 import { loadHistory } from "../chat/chat-actions";
 import { useChats } from "../chat/chat-store";
 import type { Chat, ChatOp } from "../chat/chat-types";
+import { onBrowserAgent } from "../browser/browser-agent-relay";
 import { conn } from "./connection";
-import { bumpMessagesTick } from "./agent-messages-tick";
 import { setServerIconSet } from "./file-icons";
 import { maybeShowRestore } from "../overlays/restore-dialog";
 import { getActions } from "./keys";
 import { loadWebKeys } from "./load-web-keys";
 import type { CheckSummary, Pane, RawState, StatusEvent } from "./protocol-types";
 import { useStore } from "./store";
-import { setServerTerminalFont } from "./terminal-font";
 import { setServerTheme } from "./theme";
 import { toast, type ToastTone } from "./toast-store";
 import { startUpdateNotifier } from "./update-notifier";
@@ -28,7 +27,6 @@ export function routeEvent(name: string, data: unknown): void {
     if (!webKeysLoaded || name === "resync") { webKeysLoaded = true; void loadWebKeys(); }
     setServerTheme(raw.theme);
     setServerIconSet(raw.file_icons);
-    setServerTerminalFont(raw.terminal_font);
     const { ui, tabById } = useStore.getState();
     if (!ui.focusedPane) store.setUi({ focusedPane: (ui.tabId && tabById.get(ui.tabId)?.focused) || null });
     maybeShowRestore();
@@ -45,8 +43,8 @@ export function routeEvent(name: string, data: unknown): void {
     useStore.getState().setRaw({ ...raw, orch: data });
   } else if (name === "check") {
     onCheck(data as CheckSummary);
-  } else if (name === "messages") {
-    bumpMessagesTick();
+  } else if (name === "browser_agent") {
+    void onBrowserAgent(data);
   } else if (name === "policy") {
     toast("An agent tried to answer a prompt", "Open the Inbox to allow or deny it.", () => getActions().show?.("inbox"),
       null, { tone: "blocked", action: "Review" });

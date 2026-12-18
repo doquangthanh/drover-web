@@ -1,7 +1,7 @@
 /* Agent terminal docked beside the editor (files/agent-dock.tsx). Desktop and tablet only: the phone shows tree OR file. */
 .adock { width: min(460px, 40%); flex: none; }
 .adock .ph { height: 34px; font-size: 12px; }
-.adock-name, .adock-pick { font-weight: 500; }
+.adock-name, .adock-pick { font-weight: 550; }
 .adock-pick { height: 24px; max-width: 220px; background: var(--raised); border: 1px solid var(--border2); border-radius: 6px; padding: 0 6px; color: var(--fg); }
 .adock-term { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--pane); }
 .adock-term .xterm { height: 100%; padding: 8px 4px 4px 10px; }
@@ -39,3 +39,14 @@
 
 /* review: the hunk the keyboard (F7 / Shift+F7 / A) works on */
 .rvh.cur { box-shadow: inset 2px 0 0 var(--accent); }
+
+.files-workspace.vsplit { flex-direction: row; column-gap: 0; }
+.files-workspace.vsplit > .panel:first-child {
+  width: min(var(--files-tree-width, 320px), 45%) !important;
+  flex: none !important;
+}
+.files-workspace .files-divider::after { top: 8px; bottom: 8px; background: var(--border2); }
+.files-workspace .files-divider:is(:hover, :focus-visible, :active)::after { background: var(--accent); }
+.files-workspace > :is(.adock, .adock-tab) { margin-left: 8px; }
+
+.files-tree-reopen { align-self: flex-start; flex: none; margin-right: 4px; }

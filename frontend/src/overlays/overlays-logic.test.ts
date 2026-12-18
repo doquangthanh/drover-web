@@ -144,7 +144,9 @@ describe("palette search", () => {
   it("ranks label start before word start before inside", () => {
     const labels = searchCommands(cmds, "split").map((h) => h.cmd[1]);
     expect(labels.slice(0, 2)).toEqual(["Split right", "Split down"]);
-    expect(searchCommands(cmds, "tree").map((h) => h.cmd[2])).toContain("tree");
+  });
+  it("omits the removed tree view", () => {
+    expect(cmds.some((cmd) => cmd[2] === "tree")).toBe(false);
   });
   it("reports which letters matched", () => {
     const [h] = searchCommands(cmds, "zoom");

@@ -64,7 +64,7 @@ export function ToastCard({ toast, onRun, onDismiss, cardRef }: {
         {toast.sub ? <div className="sub">{toast.sub}</div> : null}
       </div>
       {toast.action && onRun ? <button className="tact" onClick={(e) => { e.stopPropagation(); onRun(); }}>{toast.action}</button> : null}
-      {onDismiss ? <button className="ibtn tx" aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); onDismiss(); }}>×</button> : null}
+      {onDismiss ? <button className="ibtn tx" aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); onDismiss(); }}><Icon name="close" /></button> : null}
       {onDismiss ? <span className="tbar" /> : null}
     </div>
   );

@@ -5,17 +5,21 @@ export const STATE_ORDER: Record<string, number> = { blocked: 0, done: 1, workin
 
 export type SpaceIndicatorKind = "blocked" | "working" | "done" | null;
 
-/** What the sidebar shows next to a space: the most urgent state among its agents. */
-export function spaceIndicatorKind(panes: Pane[], spaceId: string): SpaceIndicatorKind {
+/** The most urgent state among some agents: blocked > working > done. */
+export function agentsIndicatorKind(panes: Pane[]): SpaceIndicatorKind {
   let working = false;
   let done = false;
   for (const p of panes) {
-    if (p.space_id !== spaceId) continue;
     if (p.state === "blocked") return "blocked";
     if (p.state === "working") working = true;
     else if (p.state === "done") done = true;
   }
   return working ? "working" : done ? "done" : null;
+}
+
+/** What the sidebar shows next to a space: the most urgent state among its agents. */
+export function spaceIndicatorKind(panes: Pane[], spaceId: string): SpaceIndicatorKind {
+  return agentsIndicatorKind(panes.filter((p) => p.space_id === spaceId));
 }
 
 /** Pane whose state a tab shows: its most urgent pane (blocked > done > working), so a helper that needs you is
@@ -37,7 +41,7 @@ export function sortedPanesOf(panes: Pane[], spaceId: string): Pane[] {
 /** Status bar key hints for the view on screen: [key, what it does]. Only keys that really work there. */
 export function viewHints(view: string): [string, string][] {
   switch (view) {
-    case "workspace": return [["Ctrl+1–9", "pane"], ["Ctrl+\\", "split"], ["F8", "next agent"]];
+    case "workspace": return [["Ctrl+P", "jump"], ["Ctrl+\\", "split"], ["F8", "next agent"]];
     case "files": return [["Ctrl+S", "save"], ["Alt+S", "send to agent"], ["Ctrl+J", "agent panel"], ["Ctrl+Shift+G", "changes"]];
     case "changes": return [["F7", "next hunk"], ["A", "reviewed"], ["Ctrl+Shift+E", "files"]];
     default: return [];
@@ -54,7 +58,7 @@ export const machineDot = (status: string | undefined): "ok" | "bad" | "blocked"
 
 /** Top bar titles of the full-page views: [title, hint]. `null` title means "current space name". */
 export const VIEW_TITLES: Record<string, [string | null, string?]> = {
-  inbox: ["Inbox"], machines: ["Machines", "reached over SSH · daemons never listen on the network"],
-  settings: ["Settings"], tree: ["Agent tree", "who started whom · Ctrl+Shift+A"], server: ["drover-server"],
-  files: ["Files"], changes: [null, "worktrees"], chat: ["Chat"], runs: ["Runs", "experimental · a goal split into tasks for worker agents"],
+  inbox: ["Inbox"], machines: ["Machines"],
+  settings: ["Settings"], server: ["drover-server"],
+  files: ["Files"], browser: ["Browser", "a dev server of this machine · Design Mode sends an element to an agent"], changes: [null, "worktrees"], chat: ["Chat"],
 };

@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Under a pane header once its agent is done: one obvious next step, the diff of what it changed.
 import { useState } from "react";
 import { allActions } from "../actions/build-actions";
@@ -20,7 +21,7 @@ export function ReviewBanner({ paneId }: { paneId: string }) {
       <span className="grow">Finished. Look over what it changed.</span>
       <button className="btn sm pri" onClick={() => reviewPane(paneId)}>Review changes</button>
       <span className="k">Ctrl+Shift+G</span>
-      <button className="ibtn" aria-label="Dismiss" title="Dismiss" onClick={() => setHidden(true)}>✕</button>
+      <button className="ibtn" aria-label="Dismiss" title="Dismiss" onClick={() => setHidden(true)}><Icon name="close" /></button>
     </div>
   );
 }

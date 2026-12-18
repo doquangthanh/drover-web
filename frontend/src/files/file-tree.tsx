@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Left panel of the Files view: all files (lazy folders) or only the changed ones.
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import type { Space } from "../core/protocol-types";
@@ -9,10 +10,11 @@ import { patchFileUi, type FileUi } from "./files-store";
 interface Props {
   space: Space; ui: FileUi; dirs: Record<string, Entry[]>; status: Record<string, string>; isRepo: boolean;
   onPickFile: (path: string) => void; onToggleDir: (path: string) => void; onRevealDir: (path: string) => void;
-  onNewFile: () => void; onReload: () => void;
+  onCollapse?: () => void;
+  onNewFile: () => void; onNewMarkdown: () => void; onReload: () => void;
 }
 
-export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggleDir, onRevealDir, onNewFile, onReload }: Props) {
+export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggleDir, onRevealDir, onNewFile, onNewMarkdown, onReload, onCollapse }: Props) {
   const dirty = useSyncExternalStore(subscribeDocs, dirtySignature);
   const open = useMemo(() => new Set(ui.open), [ui.open]);
   const changed = useMemo(() => Object.entries(status).sort(([a], [b]) => a.localeCompare(b)), [status]);
@@ -36,10 +38,13 @@ export function FileTree({ space, ui, dirs, status, isRepo, onPickFile, onToggle
   return (
     <div className="panel" style={{ width: "320px", flex: "none" }}>
       <div className="ph">
+        {onCollapse && <button className="ibtn" title="Hide file tree" aria-label="Hide file tree" aria-expanded={true}
+          onClick={onCollapse}><Icon name="sidebar" /></button>}
         <b className="trunc">{space.name}</b><span className="grow" />
         {seg("All", false)}{seg(`Changed${changed.length ? ` ${changed.length}` : ""}`, true)}
-        <button className="btn" title="New file" onClick={onNewFile}>+</button>
-        <button className="btn" title="Reload" onClick={onReload}>↻</button>
+        <button className="btn" title="New file" aria-label="New file" onClick={onNewFile}><Icon name="plus" /></button>
+        <button className="btn" title="New Markdown file" aria-label="New Markdown file" onClick={onNewMarkdown}>.md</button>
+        <button className="btn" title="Reload" onClick={onReload}><Icon name="restart" /></button>
       </div>
       <div className="pb-body ftree">
         {ui.only

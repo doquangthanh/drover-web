@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Runs (experimental): one goal split into tasks that supervised worker agents do, with the mail between them.
 import { useEffect, useMemo, useState } from "react";
 import type { Pane } from "../core/protocol-types";
@@ -36,7 +37,7 @@ export default function OrchView() {
   const nav = useOrchNav();
   useEffect(() => {
     if (mode !== "ready") return;
-    setTopExtra("runs", { right: <button className="btn" onClick={openNewRun}>+ New run</button> });
+    setTopExtra("runs", { right: <button className="btn" onClick={openNewRun}><Icon name="plus" />New run</button> });
     return () => clearTopExtra("runs");
   }, [mode]);
   const sorted = useMemo(() => (snap ? sortRuns(snap.runs, (r) => runState(r, snap, panes)) : []), [snap, panes]);

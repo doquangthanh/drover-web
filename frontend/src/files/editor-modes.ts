@@ -8,7 +8,7 @@ const MODE_BY_EXT: Record<string, string> = {
   diff: "diff", patch: "diff", kt: "kotlin", swift: "swift", lua: "lua",
 };
 const THEME_FILE: Record<string, string> = {
-  dark: "tomorrow_night", midnight: "tomorrow_night_blue", light: "github", dracula: "dracula", "tokyo-night": "tokyo_night",
+  dark: "tomorrow_night", midnight: "tomorrow_night_blue", light: "github", "warm-light": "warm_light", "warm-dark": "warm_dark", dracula: "dracula", "tokyo-night": "tokyo_night",
   nord: "nord", catppuccin: "catppuccin", "one-dark": "one_dark", gruvbox: "gruvbox",
 };
 

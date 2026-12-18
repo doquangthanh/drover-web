@@ -1,3 +1,4 @@
+import { Icon } from "../ui/atoms/icon";
 // Changes on a phone: two steps instead of one cramped screen.
 //   list : branch + totals, the files (name first, folder under it), a bottom bar with Commit / Push & open PR / More
 //   diff : one file full screen, previous / next file, line wrap on by default (no sideways scrolling to read code)
@@ -17,14 +18,14 @@ function DiffScreen({ c }: { c: ChangesCtx }) {
   return (
     <div className="cphone">
       <div className="cdh">
-        <button className="ibtn" aria-label="Back to files" onClick={() => patchChangesUi({ stage: "list" })}>‹</button>
+        <button className="ibtn" aria-label="Back to files" onClick={() => patchChangesUi({ stage: "list" })}><Icon name="back" /></button>
         <div className="grow cdt">
           <div className="trunc cdn">{name}</div>
           <div className="trunc meta mono">{`${i + 1}/${files.length} · ${dir || "/"}`}</div>
         </div>
         <button className={"chip sm" + (ui.wrap ? " on" : "")} aria-pressed={ui.wrap} onClick={() => patchChangesUi({ wrap: !ui.wrap })}>Wrap</button>
-        <button className="ibtn" aria-label="Previous file" disabled={files.length < 2} onClick={() => go(i - 1)}>↑</button>
-        <button className="ibtn" aria-label="Next file" disabled={files.length < 2} onClick={() => go(i + 1)}>↓</button>
+        <button className="ibtn" aria-label="Previous file" disabled={files.length < 2} onClick={() => go(i - 1)}><Icon name="up" /></button>
+        <button className="ibtn" aria-label="Next file" disabled={files.length < 2} onClick={() => go(i + 1)}><Icon name="down" /></button>
       </div>
       <div className={"cdb" + (ui.wrap ? " wrap" : "")}>
         <FileDiffContent rpc={rpc} path={path} base={base} file={files[i].path} errorPad={14} />

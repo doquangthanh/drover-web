@@ -2,8 +2,8 @@ name: release
 
 # A tag like v0.2.0 (after drover-core has the same tag) publishes:
 #   drover-web-<tag>.tar.gz           web/ (icons, ace, favicon) and web_dist/ (the React build)
-#   drover-window-<os>-<arch>[.exe]   the Tauri window (installed as `drover` in the bundle)
-# each with a .sha256. drover-core's assemble-bundle.yml joins them with dr, dr-py and drover-native.
+#   drover-window-<os>-<arch>[.exe]   the launcher (installed as `drover` in the bundle; it opens the Electron window)
+# each with a .sha256. drover-core's assemble-bundle.yml joins them with dr, dr-py and drover-electron.
 on:
   push: { tags: ["v*"] }
   workflow_dispatch:
@@ -46,11 +46,6 @@ jobs:
         shell: bash
         run: grep -q "^version = \"${GITHUB_REF_NAME#v}\"" rust/Cargo.toml || { echo "set version in rust/Cargo.toml to ${GITHUB_REF_NAME#v}" >&2; exit 1; }
         if: startsWith(github.ref, 'refs/tags/v')
-      - name: System libraries for the Tauri window
-        if: matrix.os == 'linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
       - name: Rust toolchain
         shell: bash
         run: rustup show active-toolchain || rustup toolchain install

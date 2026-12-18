@@ -1,0 +1,14 @@
+{
+  "name": "Drover",
+  "short_name": "Drover",
+  "description": "Run and watch your coding agents",
+  "start_url": "/ui/",
+  "scope": "/ui/",
+  "display": "standalone",
+  "background_color": "#0b0d1f",
+  "theme_color": "#0b0d1f",
+  "icons": [
+    { "src": "/ui/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ui/pwa-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -79,7 +79,8 @@ export function useFilesData(spaceIn: Space) {
     if (statusChanged || prev.isRepo !== s.is_repo) { p.status = s.files; p.isRepo = s.is_repo; }
     if (force || statusChanged) {
       const dirs = { ...prev.dirs };
-      await Promise.all(Object.keys(dirs).map((path) => call<{ entries: Entry[] }>("files.list", { space: space.id, path })
+      const paths = new Set(["", ...Object.keys(dirs), ...getFileUi(space.id).open]);
+      await Promise.all([...paths].map((path) => call<{ entries: Entry[] }>("files.list", { space: space.id, path })
         .then((r) => { dirs[path] = r.entries; }).catch(() => { delete dirs[path]; })));
       p.dirs = dirs;
     }
@@ -112,11 +113,14 @@ export function useFilesData(spaceIn: Space) {
   const createFile = useCallback(async (path: string) => {
     try {
       await call("files.write", { space: space.id, path, text: "", create: true });
-      expandFolders(space.id, parentFolders(path));
-      await refresh(true);
-      await openFile(path);
-    } catch (e) { errorToast(e); }
-  }, [call, space.id, refresh, openFile]);
+    } catch (e) {
+      errorToast(e);
+      return false;
+    }
+    expandFolders(space.id, parentFolders(path));
+    await refresh(true).catch(errorToast);
+    return true;
+  }, [call, space.id, refresh]);
 
   /** Reload the open file from disk, dropping local edits. */
   const discardEdits = useCallback(() => {

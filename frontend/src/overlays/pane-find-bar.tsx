@@ -36,8 +36,8 @@ export function PaneFindBar({ find, depth, onClose, initialQuery = "" }: PaneFin
           if (e.key === "Enter") step(e.shiftKey ? 1 : -1);
         }} />
       <span className="fcount">{status}</span>
-      <button className="pb" aria-label="Older match" onClick={() => step(-1)}>↑</button>
-      <button className="pb" aria-label="Newer match" onClick={() => step(1)}>↓</button>
+      <button className="pb" aria-label="Older match" onClick={() => step(-1)}><Icon name="up" /></button>
+      <button className="pb" aria-label="Newer match" onClick={() => step(1)}><Icon name="down" /></button>
       <span className="grow" />
       <span className="meta"><span className="meta">{lines}</span> · <span className="k">Enter</span> older <span className="k">⇧ Enter</span> newer <span className="k">Esc</span> exit</span>
     </div>

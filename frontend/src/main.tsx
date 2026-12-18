@@ -1,10 +1,11 @@
 import { createRoot } from "react-dom/client";
-import { allActions, installActions } from "./actions/build-actions";
+import { installActions } from "./actions/build-actions";
 import { App } from "./app";
 import { startCore } from "./core/event-router";
 import { installGlobalKeys } from "./core/keys";
-import { parseFileHash } from "./files/file-hash";
-import { openFileFromHash } from "./files/open-from-hash";
+import { conn } from "./core/connection";
+import { isStandalone, registerServiceWorker, showTokenForm } from "./pwa/pwa-setup";
+import { installHashRoutes } from "./shell/hash-routes";
 import "./core/theme";
 import "./styles";
 
@@ -18,17 +19,10 @@ document.body.appendChild(host);
 installActions();
 createRoot(host).render(<App />);
 
-// `#files`, `#changes`, ...: open that view (the native desktop app links here for views it does not have yet).
-const OPENABLE = ["inbox", "changes", "files", "machines", "settings", "server", "tree"];
-const wanted = location.hash.slice(1);
-const fileLink = parseFileHash(location.hash); // #files?space=..&file=..&line=..
-if (fileLink) {
-  history.replaceState(null, "", location.pathname);
-  openFileFromHash(fileLink);
-} else if (OPENABLE.includes(wanted)) {
-  history.replaceState(null, "", location.pathname);
-  queueMicrotask(() => allActions.show(wanted));
-}
+// `#files`, `#browser?..`, `#pane?id=..`, ...: links from the desktop windows (at start and on every hash change).
+installHashRoutes();
 
 installGlobalKeys();
-startCore();
+registerServiceWorker();
+if (!conn.token && isStandalone()) showTokenForm(); // installed app opened without a token
+else startCore();

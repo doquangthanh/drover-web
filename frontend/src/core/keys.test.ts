@@ -13,7 +13,8 @@ beforeEach(() => {
 describe("VS Code one-step chords", () => {
   const act = (key: string, extra: Partial<KeyLike> = {}) => directAction(ev(key, { ctrlKey: true, ...extra }))?.action;
 
-  it("maps the VS Code defaults", () => {
+  it("uses the single tab strip even with a saved group preference", () => {
+    vi.stubGlobal("localStorage", { getItem: (k: string) => (k === "drover-tab-groups" ? "1" : null), setItem() {}, removeItem() {} });
     expect(act("p", { shiftKey: true })).toBe("palette");
     expect(act("P", { shiftKey: true })).toBe("palette");
     expect(act("p")).toBe("search");
@@ -29,8 +30,10 @@ describe("VS Code one-step chords", () => {
     expect(act("g", { shiftKey: true })).toBe("changes");
     expect(act("Tab")).toBe("nextTab");
     expect(act("Tab", { shiftKey: true })).toBe("prevTab");
+    expect(act("}", { shiftKey: true })).toBeUndefined();
     expect(act("PageDown")).toBe("nextTab");
     expect(act("PageUp")).toBe("prevTab");
+    vi.unstubAllGlobals();
   });
 
   it("Ctrl+1–9 focuses a pane, Alt+1–9 goes to a tab", () => {
@@ -116,5 +119,21 @@ describe("programKeeps", () => {
     expect(programKeeps(ev("j", { ctrlKey: true }))).toBe(true);
     expect(programKeeps(ev("p", { ctrlKey: true }))).toBe(false);
     expect(programKeeps({ ...ev("j", { ctrlKey: true }), type: "keyup" })).toBe(false);
+  });
+});
+
+describe("quick actions", () => {
+  it.each([
+    ["A", "chooseAgent"], ["T", "newTab"], ["H", "quickChat"], ["B", "quickBrowser"],
+    ["N", "newSpace"], ["PageUp", "moveTabLeft"], ["PageDown", "moveTabRight"],
+  ])("dispatches Ctrl+Shift+%s", (key, action) => {
+    expect(directAction(ev(key, { ctrlKey: true, shiftKey: true }))?.action).toBe(action);
+  });
+
+  it("does not open duplicate tabs on key repeat", () => {
+    const quickChat = vi.fn();
+    registerActions({ quickChat });
+    for (const repeat of [false, true]) handleKey(ev("H", { ctrlKey: true, shiftKey: true, repeat }));
+    expect(quickChat).toHaveBeenCalledTimes(1);
   });
 });

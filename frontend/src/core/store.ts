@@ -1,3 +1,4 @@
+import type { ExtraTab } from "../workspace/extra-tabs";
 // Combined view of local + remote machines plus UI-only selection state. Imperative code uses useStore.getState().
 import { create } from "zustand";
 import type { Pane, RawState } from "./protocol-types";
@@ -14,6 +15,8 @@ export interface UiState {
   focusedPane: string | null;
   mobilePane: string | null;
   chatId: string | null;
+  browserTabId: string | null;
+  extraTabs: ExtraTab[];
 }
 
 export interface StoreState extends Derived {
@@ -29,7 +32,7 @@ export interface StoreState extends Derived {
 }
 
 export const INITIAL_UI: UiState = {
-  view: "workspace", tabId: null, spaceId: null, sidebar: true, prefix: false, findPane: null, focusedPane: null, mobilePane: null, chatId: null,
+  view: "workspace", tabId: null, spaceId: null, sidebar: true, prefix: false, findPane: null, focusedPane: null, mobilePane: null, chatId: null, browserTabId: null, extraTabs: [],
 };
 
 function withSelection(raw: RawState, prev: StoreState) {
