@@ -59,7 +59,9 @@
   .fi-badge { height: 14px; }
   .fb { min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; }
   .fdot { width: 7px; height: 7px; }
-  .panel .ph .btn[title="New file"], .panel .ph .btn[title="Reload"] { width: 38px; padding: 0; justify-content: center; font-size: 15px; }
+  .panel .ph .btn[title="New file"], .panel .ph .btn[title="New Markdown file"], .panel .ph .btn[title="Reload"] {
+    width: 38px; padding: 0; justify-content: center; font-size: 15px;
+  }
   .panel .ph .btn.mobile-only { width: 36px; padding: 0; justify-content: center; font-size: 18px; } /* back to the tree */
   .panel.focus.grow > .ph { padding: 0 8px; }
   .fcode.ace_editor { font-size: 12.5px !important; line-height: 20px !important; }

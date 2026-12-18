@@ -4,6 +4,7 @@ import { PanelDivider } from "../shell/panel-divider";
 import { useCallback, useEffect } from "react";
 import { useStore } from "../core/store";
 import type { Space } from "../core/protocol-types";
+import { errorToast } from "../core/toast-store";
 import { useIsPhone } from "../core/viewport";
 import { confirmBox, promptText } from "../overlays/modal-dialogs";
 import { dropDoc, isDirty, setSaveHandler, setSendHandler } from "./ace-editor-registry";
@@ -55,11 +56,20 @@ function FilesBody({ space }: { space: Space }) {
     await Promise.all(chain.filter((p) => !data.dirs[p]).map((p) => loadDir(p).catch(() => {})));
   }, [space.id, data.dirs, loadDir]);
 
-  const newFile = useCallback(async () => {
-    const dir = ui.file && ui.file.includes("/") ? ui.file.slice(0, ui.file.lastIndexOf("/") + 1) : "";
-    const path = ((await promptText("New file", dir, "path inside this space, e.g. src/utils.py")) || "").trim().replace(/^\/+/, "");
-    if (path) await createFile(path);
-  }, [ui.file, createFile]);
+  const newFile = async (markdown = false) => {
+    const dir = ui.file ? ui.file.slice(0, ui.file.lastIndexOf("/") + 1) : "";
+    const name = await (markdown
+      ? promptText("New Markdown file", `${dir}notes.md`, "Path inside this space, e.g. docs/notes.md")
+      : promptText("New file", dir, "Path inside this space, e.g. src/utils.py"));
+    const path = name?.replace(/^\/+/, "");
+    if (!path) return;
+    if (markdown && /[/\\]$/.test(path)) {
+      errorToast("Enter a Markdown file name after the folder path.");
+      return;
+    }
+    const file = markdown && !/\.md$/i.test(path) ? `${path}.md` : path;
+    if (await createFile(file)) pickFile(file);
+  };
 
   if (data.error) return <div className="view errtext">{data.error}</div>;
   if (!data.ready) return <div className="view meta">Loading files…</div>;
@@ -72,7 +82,8 @@ function FilesBody({ space }: { space: Space }) {
   const collapsed = canCollapse && ui.treeCollapsed;
   const tree = (
     <FileTree onCollapse={canCollapse ? () => patchFileUi(space.id, { treeCollapsed: true }) : undefined} space={space} ui={ui} dirs={data.dirs} status={data.status} isRepo={data.isRepo} onPickFile={pickFile}
-      onToggleDir={toggleDir} onRevealDir={revealDir} onNewFile={newFile} onReload={() => { void refresh(true); }} />
+      onToggleDir={toggleDir} onRevealDir={revealDir} onNewFile={() => { void newFile(); }}
+      onNewMarkdown={() => { void newFile(true); }} onReload={() => { void refresh(true); }} />
   );
   const viewer = ui.file ? (
     <FileEditorPane space={space} ui={ui} file={ui.file} status={data.status} content={data.content} diff={data.diff}

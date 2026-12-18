@@ -30,7 +30,7 @@ export const ChatItemView = memo(function ChatItemView({ chatId, item }: { chatI
           {item.images.length ? (
             <div className="cmsg-images">{item.images.map((im, i) => <img key={i} alt="attached" src={`data:${im.media_type};base64,${im.data}`} />)}</div>
           ) : null}
-          {item.text ? <div className="msg-user-text">{nfc(item.text)}</div> : null}
+          {item.text ? <Markdown text={nfc(item.text)} /> : null}
           {item.text ? <CopyButton className="cmsg-copy" text={item.text} /> : null}
         </div>
       );
