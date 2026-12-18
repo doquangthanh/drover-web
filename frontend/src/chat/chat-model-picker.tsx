@@ -1,5 +1,5 @@
-import { ChevronDown } from "lucide-react";
-// Which model answers. The list comes from the agent itself (loaded when you open the picker); until then a short built-in one.
+// Which model answers, a small menu in the message box toolbar. The list comes from the agent itself (loaded when
+// you open the picker); until then a short built-in one.
 import { chatActions, loadOptions } from "./chat-actions";
 import { useChats } from "./chat-store";
 import type { Chat, ChatModel } from "./chat-types";
@@ -13,10 +13,10 @@ export function ModelPicker({ chat }: { chat: Chat }) {
   const models = useChats((s) => s.options[chat.id]?.models) ?? BUILT_IN;
   const current = chat.model || "default";
   const list = models.some((m) => m.value === current) ? models : [...models, { value: current, label: current, description: "" }];
+  const label = list.find((m) => m.value === current)?.label ?? current;
   return (
     <label className="chat-choice chat-model">
-      <span className="trunc">{current === "default" ? "Default model" : list.find(m => m.value === current)?.label}</span>
-      <ChevronDown size={14} />
+      <span className="trunc">{label}</span>
       <select aria-label="Model" value={current} title={list.find((m) => m.value === current)?.description || "Model"}
         onFocus={() => void loadOptions(chat.id)} onMouseDown={() => void loadOptions(chat.id)}
         onChange={(e) => chatActions.setChatModel(chat.id, e.target.value)}>

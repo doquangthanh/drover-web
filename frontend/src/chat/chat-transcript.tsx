@@ -1,11 +1,17 @@
-import { KindIcon } from "../ui/atoms/kind-icon";
-// The scrolling message list. Sticks to the bottom while you are there; scroll up to read and a button brings you back.
+// The scrolling transcript. Sticks to the bottom while you are there; scroll up to read and a button brings you back.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChatItemView } from "./chat-item-view";
 import { NO_ITEMS, useChats } from "./chat-store";
 import type { Chat } from "./chat-types";
 
 const NEAR_BOTTOM = 80;
+
+/** "✻ Working… 12s · Esc to interrupt" with the seconds since it started. */
+function Working() {
+  const [s, setS] = useState(0);
+  useEffect(() => { const t = setInterval(() => setS((n) => n + 1), 1000); return () => clearInterval(t); }, []);
+  return <div className="working"><span className="chat-spin" aria-hidden />Working… <span className="dim">{s}s · Esc to interrupt</span></div>;
+}
 
 export function ChatTranscript({ chat }: { chat: Chat }) {
   const items = useChats((s) => s.items[chat.id] ?? NO_ITEMS);
@@ -24,7 +30,7 @@ export function ChatTranscript({ chat }: { chat: Chat }) {
         onScroll={(e) => { const el = e.currentTarget; setStuck(el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM); }}>
         <div className="chat-col">
           {items.map((item) => <ChatItemView key={item.id} chatId={chat.id} item={item} />)}
-          {showWorking ? <div className="working"><KindIcon kind="claude-chat" /> Working…</div> : null}
+          {showWorking ? <Working /> : null}
         </div>
       </div>
       {!stuck ? <button className="to-latest" onClick={() => { setStuck(true); toBottom(); }}>Jump to latest ↓</button> : null}

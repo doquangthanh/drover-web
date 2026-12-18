@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
-import { appendDelta, diffCounts, editDiff, formatDuration, mergeHistory, permissionQuestion, toolSummary, upsertItem } from "./chat-logic";
+import { appendDelta, diffCounts, editDiff, formatDuration, mergeHistory, nextMode, permissionQuestion, previewLines, toolSummary, upsertItem } from "./chat-logic";
 import type { ChatItem, PermissionItem, TextItem, ToolItem } from "./chat-types";
 
 const text = (id: string, t: string, live = false): TextItem => ({ id, kind: "text", text: t, live });
@@ -54,5 +54,18 @@ describe("turn summary", () => {
     expect(formatDuration(5200)).toBe("5.2 s");
     expect(formatDuration(42_000)).toBe("42 s");
     expect(formatDuration(125_000)).toBe("2 min 5 s");
+  });
+});
+
+describe("transcript helpers", () => {
+  it("previews the first lines of an output", () => {
+    expect(previewLines("a\nb\nc\nd\ne\n\n")).toEqual({ head: ["a", "b", "c"], more: 2 });
+    expect(previewLines("only")).toEqual({ head: ["only"], more: 0 });
+  });
+  it("cycles the permission mode, full access included", () => {
+    expect(nextMode("default")).toBe("acceptEdits");
+    expect(nextMode("acceptEdits")).toBe("plan");
+    expect(nextMode("plan")).toBe("default");
+    expect(nextMode("bypassPermissions")).toBe("default");
   });
 });

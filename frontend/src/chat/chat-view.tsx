@@ -54,6 +54,18 @@ function ChatStart() {
   );
 }
 
+/** First screen of a chat: logo, folder and a few tips, centred. */
+function Welcome({ chat }: { chat: Chat }) {
+  return (
+    <div className="chat-welcome">
+      <KindIcon kind="claude-chat" />
+      <div className="chat-welcome-title">What can I help with?</div>
+      <div className="dim trunc" title={chat.cwd}>{shortPath(chat.cwd)}</div>
+      <div className="dim chat-welcome-tips">@ to add a file · / for commands · Shift+Tab changes mode</div>
+    </div>
+  );
+}
+
 export function ChatView({ id }: { id?: string } = {}) {
   const chatId = useStore(s => id ?? s.ui.chatId);
   const chat = useChats(s => s.chats.find(c => c.id === chatId));
@@ -63,7 +75,8 @@ export function ChatView({ id }: { id?: string } = {}) {
   return (
     <div className={empty ? "chat chat-new" : "chat"} data-chat={chat.id}>
       <ChatHeader chat={chat} />
-      {!empty && <ChatTranscript chat={chat} />}
+      {empty ? <div className="chat-scroll-wrap"><div className="chat-scroll"><div className="chat-col"><Welcome chat={chat} /></div></div></div>
+        : <ChatTranscript chat={chat} />}
       <ChatComposer key={chat.id} chat={chat} empty={empty} />
     </div>
   );

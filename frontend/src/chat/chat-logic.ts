@@ -1,5 +1,5 @@
 ﻿// Pure helpers for the chat screen: transcript updates, tool summaries, diffs, durations.
-import type { ChatItem, PermissionItem, ToolItem } from "./chat-types";
+import type { ChatItem, PermissionItem, PermissionMode, ToolItem } from "./chat-types";
 
 /** Insert or replace by id, keeping the position of an existing item. Returns a new array. */
 export function upsertItem(list: ChatItem[], item: ChatItem): ChatItem[] {
@@ -74,3 +74,16 @@ export function formatDuration(ms: number): string {
   return s < 60 ? `${s.toFixed(s < 10 ? 1 : 0)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
 }
 
+
+/** The first `max` lines of a tool's output and how many are left out ("… +N lines"). */
+export function previewLines(text: string, max = 3): { head: string[]; more: number } {
+  const lines = text.replace(/\s+$/, "").split("\n");
+  return { head: lines.slice(0, max), more: Math.max(0, lines.length - max) };
+}
+
+const MODE_CYCLE: PermissionMode[] = ["default", "acceptEdits", "plan"];
+/** Shift+Tab in the message box: default -> accept edits -> plan -> default ("full access" stays a menu choice). */
+export function nextMode(mode: PermissionMode): PermissionMode {
+  const i = MODE_CYCLE.indexOf(mode);
+  return MODE_CYCLE[(i + 1) % MODE_CYCLE.length];
+}
