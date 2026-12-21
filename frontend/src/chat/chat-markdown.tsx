@@ -1,22 +1,18 @@
+// Assistant text as GitHub-flavoured Markdown (tables, autolinks, ~~strike~~, task lists, nested lists).
+// react-markdown builds React elements (no innerHTML) and ignores raw HTML in the text.
 import { memo } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { CopyButton } from "./chat-copy-button";
-import { parseBlocks, type Inline } from "./chat-markdown-logic";
 
-function InlineView({ parts }: { parts: Inline[] }) {
-  return (
-    <>
-      {parts.map((p, i) => {
-        switch (p.t) {
-          case "code": return <code key={i} className="md-code">{p.text}</code>;
-          case "bold": return <strong key={i}>{p.text}</strong>;
-          case "italic": return <em key={i}>{p.text}</em>;
-          case "link": return <a key={i} href={p.href} target="_blank" rel="noopener noreferrer">{p.text}</a>;
-          default: return <span key={i}>{p.text}</span>;
-        }
-      })}
-    </>
-  );
-}
+const SAFE_LINK = /^(https?:\/\/|mailto:)/i;
+
+/** Only web and mail links stay links; anything else (javascript:, relative paths) becomes plain text. */
+export const safeUrl = (url: string) => (SAFE_LINK.test(url) ? url : "");
+
+interface HastNode { type: string; value?: string; properties?: { className?: unknown }; children?: HastNode[] }
+
+const textOf = (n: HastNode): string => n.value ?? (n.children ?? []).map(textOf).join("");
 
 function CodeBlock({ lang, text }: { lang: string; text: string }) {
   return (
@@ -27,21 +23,23 @@ function CodeBlock({ lang, text }: { lang: string; text: string }) {
   );
 }
 
+const components: Components = {
+  // A fenced block arrives as <pre><code class="language-x">: show it with its language and a Copy button.
+  pre: ({ node }) => {
+    const code = (node?.children?.[0] ?? { type: "text", value: "" }) as HastNode;
+    const cls = Array.isArray(code.properties?.className) ? code.properties.className.map(String) : [];
+    const lang = cls.find((c) => c.startsWith("language-"))?.slice(9) ?? "";
+    return <CodeBlock lang={lang} text={textOf(code).replace(/\n$/, "")} />;
+  },
+  code: ({ children }) => <code className="md-code">{children}</code>,
+  a: ({ href, children }) => (href ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <span>{children}</span>),
+  table: ({ children }) => <div className="md-table"><table>{children}</table></div>,
+};
+
 export const Markdown = memo(function Markdown({ text }: { text: string }) {
   return (
     <div className="md">
-      {parseBlocks(text).map((b, i) => {
-        switch (b.type) {
-          case "code": return <CodeBlock key={i} lang={b.lang} text={b.text} />;
-          case "heading": return <div key={i} className={`md-h md-h${b.level}`}><InlineView parts={b.inline} /></div>;
-          case "quote": return <blockquote key={i}><InlineView parts={b.inline} /></blockquote>;
-          case "list": {
-            const Tag = b.ordered ? "ol" : "ul";
-            return <Tag key={i}>{b.items.map((it, j) => <li key={j}><InlineView parts={it} /></li>)}</Tag>;
-          }
-          default: return <p key={i}><InlineView parts={b.inline} /></p>;
-        }
-      })}
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={safeUrl}>{text}</ReactMarkdown>
     </div>
   );
 });
