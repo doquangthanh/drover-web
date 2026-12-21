@@ -14,7 +14,7 @@ const Note = ({ text, cls = "meta" }: { text: string; cls?: string }) => <div cl
 
 interface Props {
   space: Space; ui: FileUi; file: string; status: Record<string, string>; content: FileContent | null; diff: FileDiff | null;
-  stale: boolean; onSave: () => void; onDiscard: () => void; onSend: () => void;
+  stale: boolean; onSave: () => void; onDiscard: () => void;
   tabs: string[]; onPickTab: (path: string) => void; onCloseTab: (path: string) => void;
 }
 
@@ -41,7 +41,7 @@ function EditorBody({ space, file, content }: { space: Space; file: string; cont
   );
 }
 
-export function FileEditorPane({ space, ui, file, status, content, diff, stale, onSave, onDiscard, onSend, tabs, onPickTab, onCloseTab }: Props) {
+export function FileEditorPane({ space, ui, file, status, content, diff, stale, onSave, onDiscard, tabs, onPickTab, onCloseTab }: Props) {
   const dirty = isDirtyIn(useSyncExternalStore(subscribeDocs, dirtySignature), docKey(space, file));
   // Git marks in the gutter come from the diff against HEAD (none for a file that has not changed).
   useEffect(() => { setDocMarks(docKey(space, file), diff && !diff.error ? diffMarks(diff.diff) : null); }, [space, file, diff]);
@@ -63,8 +63,6 @@ export function FileEditorPane({ space, ui, file, status, content, diff, stale, 
         {stale ? <span className="meta" style={{ color: "var(--blocked)" }}>Changed on disk</span> : null}
         {stale ? <button className="btn" title="Discard your edits and load the disk version" onClick={onDiscard}>Reload</button> : null}
         {changed ? <>{seg("File", "file")}{seg("Diff", "diff")}</> : null}
-        {ui.tab === "file" && content && !content.error && !content.binary
-          ? <button className="btn" title="Paste the selection into an agent's prompt (Alt+S)" onClick={onSend}>Send to agent</button> : null}
         {editable ? <button className="btn pri" disabled={!dirty} title="Save (Ctrl+S)" onClick={onSave}>Save</button> : null}
       </div>
       <div className="fview" style={{ flex: 1, minHeight: 0, overflow: ui.tab === "file" ? "hidden" : "auto" }}>

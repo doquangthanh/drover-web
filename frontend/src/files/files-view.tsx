@@ -65,7 +65,7 @@ function FilesBody({ space }: { space: Space }) {
   );
   const viewer = ui.file ? (
     <FileEditorPane space={space} ui={ui} file={ui.file} status={data.status} content={data.content} diff={data.diff}
-      stale={data.stale} onSave={() => { void save(); }} onDiscard={discardEdits} onSend={() => sendSelectionToAgent(space)}
+      stale={data.stale} onSave={() => { void save(); }} onDiscard={discardEdits}
       tabs={withTab(ui.tabs, ui.file)} onPickTab={(p) => { void openFile(p); }} onCloseTab={(p) => { void closeFileTab(p); }} />
   ) : <div className="panel grow"><div className="meta" style={{ padding: 14 }}>Pick a file on the left to read or edit it.</div></div>;
 
